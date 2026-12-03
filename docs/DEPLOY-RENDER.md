@@ -6,6 +6,8 @@ Website chạy trên Render; tài khoản, đăng ký, điểm và tài liệu n
 
 Dịch vụ hiện tại đọc `DATABASE_URL` từ Secret File `database.env`, với Start command `node --env-file=/etc/secrets/database.env server/index.js`. Không sửa hoặc tạo lại dịch vụ nếu chỉ cần sử dụng website. Tài khoản và dữ liệu đã được chuyển từ SQLite; mật khẩu demo công khai đã được đổi trong bản cloud. Bản local giữ nguyên.
 
+**Cập nhật Gemini ngày 03/12/2026:** chatbot đã chạy trên website công khai. Trong Environment của chính dịch vụ này có `GEMINI_API_KEY` và `GEMINI_MODEL=gemini-3.5-flash-lite`; hai biến được thêm qua **Edit → Add variable → Save, rebuild, and deploy**. Giữ nguyên Secret File `database.env` và Start command ở trên. Chỉnh `.env` trên máy không tự cập nhật khóa của Render. Đã kiểm tra `/api/health` HTTP 200, `/api/chat/status` trả `enabled: true`, gửi chat không đăng nhập HTTP 200 và nhận trả lời trong khung chat thực tế. Không cần bật máy cá nhân để dùng chatbot.
+
 Quản lý tại [Render](https://dashboard.render.com/) và [Neon](https://console.neon.tech/). Không gửi mật khẩu hoặc chuỗi kết nối vào chat/GitHub. Các bước bên dưới dành cho tạo một bản triển khai mới.
 
 ## Giới hạn miễn phí

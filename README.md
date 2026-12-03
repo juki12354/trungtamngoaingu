@@ -16,17 +16,17 @@ Bấm **Hỏi trợ lý Vinh** ở góc dưới website để hỏi về khóa h
 
 Tạo khóa tại [Google AI Studio](https://aistudio.google.com/apikey), sao chép `.env.example` thành `.env` nếu chưa có, rồi điền `GEMINI_API_KEY` trong `.env`. Mặc định `GEMINI_MODEL=gemini-3.5-flash-lite`; khởi động lại `npm.cmd run dev` hoặc `npm.cmd start` sau khi đổi. Trên Render, thêm hai biến này trong **Environment**, rồi **Save, rebuild, and deploy**. Khóa chỉ ở backend, không dùng tiền tố `VITE_` và không đưa lên GitHub.
 
-Thiếu khóa hoặc hết hạn mức sẽ hiện thông báo và liên kết tư vấn. Tích hợp chưa gọi Gemini thật nếu chưa có khóa hợp lệ. Xem [cấu hình, hạn mức và API chatbot](docs/GEMINI-CHATBOT.md).
+**Đã bật Gemini trên website Render ngày 03/12/2026.** Đã thử chat khi chưa đăng nhập qua cả API và giao diện; Gemini trả lời dựa trên khóa học trong PostgreSQL. Thiếu khóa hoặc hết hạn mức sẽ hiện thông báo và hướng dẫn tư vấn. Xem [cấu hình, hạn mức và API chatbot](docs/GEMINI-CHATBOT.md).
 
 ## Tuyển dụng giáo viên
 
 Vào **Giáo viên → Ứng tuyển giáo viên** (`/ung-tuyen`), đăng nhập/tạo tài khoản và gửi CV PDF/DOCX tối đa 5 MB kèm ngôn ngữ/cấp độ, chứng chỉ và kinh nghiệm. QTV vào **Admin → Tuyển dụng giáo viên** để đọc CV, xác nhận cấp độ và giao đề tương ứng; có thể sửa hai nhiệm vụ tự luận theo CV. Ứng viên làm bài trong 60 phút, lưu nháp tự động và nộp trên cùng trang. QTV chấm tự luận, ghi phản hồi rồi duyệt/không duyệt. Hệ thống chặn duyệt khi chưa hoàn thành đề mới nhất và giữ CV, ghi chú nội bộ riêng tư.
 
-Đây là sàng lọc nội bộ với QTV đối chiếu CV, không có AI tự đọc/xác thực chứng chỉ. Website dùng SQLite/PostgreSQL tự bổ sung bảng khi khởi động. SQL Server dùng [script nâng cấp 10](database/sqlserver/10-teacher-recruitment.sql). Chi tiết [quy trình và API](docs/teacher-recruitment.md). Tính năng mới trong mã nguồn local; đường dẫn hosting bên dưới là bản triển khai trước đó.
+Đây là sàng lọc nội bộ với QTV đối chiếu CV, không có AI tự đọc/xác thực chứng chỉ. Website dùng SQLite/PostgreSQL tự bổ sung bảng khi khởi động. SQL Server dùng [script nâng cấp 10](database/sqlserver/10-teacher-recruitment.sql). Chi tiết [quy trình và API](docs/teacher-recruitment.md). Mã tuyển dụng và chatbot đã có trên nhánh `main` và bản Render.
 
 ## Hosting miễn phí, không cần bật máy cá nhân
 
-**[Mở website Vinh English Center](https://vinh-english-center.onrender.com)** — đã triển khai và kiểm tra ngày 09/10/2026.
+**[Mở website Vinh English Center](https://vinh-english-center.onrender.com)** — đã triển khai; chatbot Gemini được kiểm tra trực tiếp ngày 03/12/2026.
 
 Website chạy trên **Render Free + Neon Free**, dùng được khi máy cá nhân đã tắt. Người xem vào **Đăng nhập → Đăng ký ngay** để tạo tài khoản học viên. Đã kiểm tra đăng ký lớp, Admin duyệt/nhập điểm, tải tài liệu và giữ dữ liệu sau khi khởi động lại máy chủ. Mật khẩu Admin được lưu riêng cho chủ dự án, không công khai trong repository.
 

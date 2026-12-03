@@ -2,6 +2,8 @@
 
 Chatbot tư vấn khóa học, cấp độ, học phí, giáo viên, cơ sở và cách đăng ký. Giao diện nằm ở góc dưới bên phải, dùng được với khách chưa đăng nhập. Ẩn ở `/kiem-tra`, `/ung-tuyen`, `/admin` để giữ luồng kiểm tra và quản trị tập trung.
 
+**Trạng thái ngày 03/12/2026:** đã cấu hình `GEMINI_API_KEY` và `GEMINI_MODEL` trong Environment của Render. Website công khai trả `enabled: true`; thử `POST /api/chat` không cookie đăng nhập thành công HTTP 200, khoảng 2 giây. Đã mở giao diện chat và nhận câu trả lời tiếng Hàn; câu hỏi học phí tiếng Nhật trả đúng 12 tuần, 24 buổi và 3.000.000 VND theo dữ liệu công khai hiện tại. Khóa không nằm trong repository.
+
 ## Chạy local
 
 1. Tạo API key ở [Google AI Studio](https://aistudio.google.com/apikey).
