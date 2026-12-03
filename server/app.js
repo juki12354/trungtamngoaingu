@@ -23,6 +23,7 @@ import { campuses } from "./campuses.js";
 import { mountManagement } from "./management.js";
 import { mountRecruitment } from "./recruitment.js";
 import { recordContentUpdate } from "./content-relations.js";
+import { mountChat } from "./chat.js";
 const fail = (status, message) =>
   Object.assign(new Error(message), {
     status,
@@ -50,6 +51,7 @@ export async function createApp({
   dbPath = resolve("data/center.sqlite"),
   demo = process.env.NODE_ENV !== "production",
   trustProxy = process.env.RENDER === "true" ? 1 : false,
+  chat,
 } = {}) {
   const db = await connectDatabase({
     databaseUrl,
@@ -209,6 +211,7 @@ export async function createApp({
       res.status(503).json({ ok: false });
     }
   });
+  mountChat(app, { db }, chat);
   app.get("/api/catalog", async (_req, res) =>
     res.json({
       courses: (await all("courses")).reverse().map(({ material, ...c }) => c),

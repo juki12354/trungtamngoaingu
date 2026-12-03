@@ -10,6 +10,14 @@ Chạy `npm.cmd run backup` rồi `npm.cmd run seed:languages` để nâng cấp
 
 Bản cập nhật 05/11/2026: nối đầy đủ 17 bảng qua 19 khóa ngoại; `news` có tác giả, `metadata` có người cập nhật và câu hỏi được nối với lượt kiểm tra. Xem [các quan hệ mới và cách cập nhật sơ đồ SSMS](docs/CONNECTED-TABLES.md). Database SQL Server đã có chạy script `11`; SQLite/PostgreSQL tự nâng cấp khi khởi động.
 
+## Chatbot Gemini
+
+Bấm **Hỏi trợ lý Vinh** ở góc dưới website để hỏi về khóa học của 16 ngôn ngữ, học phí, giáo viên, giờ học và cách đăng ký. Bot lấy dữ liệu công khai mới nhất từ database mỗi câu hỏi; không đọc tài khoản học viên, CV hoặc đáp án bài kiểm tra. Có câu hỏi gợi ý, lịch sử nhiều lượt trong bộ nhớ, gửi lại khi lỗi và bắt đầu cuộc trò chuyện mới. Khung chat ẩn ở trang kiểm tra, ứng tuyển và Admin.
+
+Tạo khóa tại [Google AI Studio](https://aistudio.google.com/apikey), sao chép `.env.example` thành `.env` nếu chưa có, rồi điền `GEMINI_API_KEY` trong `.env`. Mặc định `GEMINI_MODEL=gemini-3.5-flash-lite`; khởi động lại `npm.cmd run dev` hoặc `npm.cmd start` sau khi đổi. Trên Render, thêm hai biến này trong **Environment**, rồi **Save, rebuild, and deploy**. Khóa chỉ ở backend, không dùng tiền tố `VITE_` và không đưa lên GitHub.
+
+Thiếu khóa hoặc hết hạn mức sẽ hiện thông báo và liên kết tư vấn. Tích hợp chưa gọi Gemini thật nếu chưa có khóa hợp lệ. Xem [cấu hình, hạn mức và API chatbot](docs/GEMINI-CHATBOT.md).
+
 ## Tuyển dụng giáo viên
 
 Vào **Giáo viên → Ứng tuyển giáo viên** (`/ung-tuyen`), đăng nhập/tạo tài khoản và gửi CV PDF/DOCX tối đa 5 MB kèm ngôn ngữ/cấp độ, chứng chỉ và kinh nghiệm. QTV vào **Admin → Tuyển dụng giáo viên** để đọc CV, xác nhận cấp độ và giao đề tương ứng; có thể sửa hai nhiệm vụ tự luận theo CV. Ứng viên làm bài trong 60 phút, lưu nháp tự động và nộp trên cùng trang. QTV chấm tự luận, ghi phản hồi rồi duyệt/không duyệt. Hệ thống chặn duyệt khi chưa hoàn thành đề mới nhất và giữ CV, ghi chú nội bộ riêng tư.
@@ -100,6 +108,7 @@ src/
   pages/Student.jsx        Cổng học viên
   pages/ManagementPanels.jsx Tài liệu, tiếp nhận, mật khẩu, báo cáo
   pages/Admin.jsx          Dashboard và CRUD
+  components/Chatbot.jsx    Khung tư vấn Gemini
   styles.css               Responsive và hệ thống giao diện
 server/
   app.js                   API, phân quyền và nghiệp vụ
@@ -110,6 +119,7 @@ server/
   domain.js                Ràng buộc đăng ký và lịch học
   placement.js             Lượt kiểm tra và chấm điểm
   management.js            Tiếp nhận, tệp và báo cáo Excel
+  chat.js                  API Gemini và dữ liệu công khai cho chatbot
 public/                    Ảnh, font cục bộ và biểu tượng
 data/center.sqlite         Database tự tạo, không đưa vào Git
 tests/                     Kiểm thử API và trình duyệt
@@ -143,7 +153,7 @@ Kiểm thử trình duyệt tự mở một server riêng ở cổng 3002, dùng
 
 - Tên trung tâm, địa chỉ, nhân sự, học phí, lịch và phản hồi học viên là dữ liệu minh họa. Ảnh chân dung không xác nhận danh tính người được đặt tên.
 - Bài test chỉ sàng lọc ngữ pháp/từ vựng; mức A1–B2 là gợi ý minh họa, không phải chứng nhận CEFR hoặc kết quả IELTS.
-- Chưa tích hợp thanh toán, email/SMS, khôi phục mật khẩu, xác thực email, chat hay bài thi nghe/nói. Gửi form lưu dữ liệu cho Admin, không gửi email tự động.
+- Chưa tích hợp thanh toán, email/SMS, khôi phục mật khẩu, xác thực email hay bài thi nghe/nói. Chatbot Gemini cần API key hợp lệ ở backend. Gửi form lưu dữ liệu cho Admin, không gửi email tự động.
 - SQLite được chọn để dễ chạy đồ án. React là thư viện giao diện; backend dùng JavaScript/Node.js. Không cần PHP, XAMPP hoặc MySQL cho bản này.
 - Bản này phục vụ chạy local. Trước khi dùng thật cần cấu hình triển khai HTTPS, tài khoản quản trị riêng, quy trình khôi phục tài khoản và chính sách bảo vệ dữ liệu. `NODE_ENV=production` bật cookie Secure và ngừng tạo tài khoản mẫu; không tự biến dữ liệu demo hiện có thành dữ liệu thật.
 

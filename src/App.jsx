@@ -27,6 +27,7 @@ import {
 import { Enrollment, Placement, Login, Student } from "./pages/AccountPages";
 import Admin from "./pages/Admin";
 import Recruitment from "./pages/Recruitment.jsx";
+import Chatbot from "./components/Chatbot.jsx";
 const links = [
   ["/", "Trang chủ"],
   ["/gioi-thieu", "Về trung tâm"],
@@ -200,6 +201,7 @@ function Layout({ user, logout, children }) {
           </span>
         </div>
       </footer>
+      <Chatbot />
     </>
   );
 }
