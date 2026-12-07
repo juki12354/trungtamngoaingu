@@ -7,6 +7,18 @@ async function login(page, email, password) {
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
 }
+async function logout(page) {
+  // Navigating before logout finishes can reload the previous user's session.
+  const response = page.waitForResponse(
+    (res) =>
+      new URL(res.url()).pathname === "/api/auth/logout" &&
+      res.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  expect((await response).status()).toBe(200);
+  await expect(page).toHaveURL(/\/dang-nhap(?:\?|$)/);
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+}
 test("course search and registration persist through admin confirmation into student portal", async ({
   page,
 }) => {
@@ -51,7 +63,7 @@ test("course search and registration persist through admin confirmation into stu
   ).toBeVisible();
   await page.getByRole("link", { name: "Xem đăng ký của tôi" }).click();
   await expect(page.getByText("Chờ xác nhận", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await logout(page);
   await login(page, adminEmail, "Admin@123456");
   await page
     .getByRole("button", { name: "Đăng ký & điểm", exact: true })
@@ -62,7 +74,7 @@ test("course search and registration persist through admin confirmation into stu
   await page.getByLabel("Listening (0–10)").fill("8");
   await page.getByRole("button", { name: "Lưu thông tin" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await logout(page);
   await login(page, email, "TestStudent@1234");
   await expect(page.getByText("Đã xác nhận", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Kết quả học tập" }).click();
