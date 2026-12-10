@@ -30,7 +30,7 @@ Font **Be Vietnam Pro** từ Google Fonts, bản sao cục bộ trong `public/fo
 | Tiêu đề thẻ khóa học, giáo viên, tin tức   | 24px           | 24px              | 600                  |
 | Mô tả lớn                                  | 18px           | 18px              | 400                  |
 | Nội dung, ô nhập liệu, câu trả lời chatbot | 16px           | 16px              | 400                  |
-| Menu điều hướng                            | 16px           | 16px              | 500, mục đang mở 600 |
+| Menu điều hướng công khai                  | 16px           | 16px              | 500, mục đang mở 600 |
 | Nút thao tác chính                         | 15px           | 15px              | 400                  |
 | Nhãn form, bảng quản lý, mô tả thẻ         | 14px           | 14px              | 400–600 tùy vai trò  |
 | Trạng thái, phụ chú                        | 12–13px        | 12–13px           | 400–600 tùy vai trò  |
@@ -38,6 +38,14 @@ Font **Be Vietnam Pro** từ Google Fonts, bản sao cục bộ trong `public/fo
 Nội dung có giãn dòng 1,7; ô nhập liệu và các thành phần giao diện dùng 1,5. Riêng nội dung và vùng nhập chatbot dùng 1,7, tương ứng 27,2px khi chữ 16px. Tiêu đề lớn có giãn dòng 1,25. Phần giới thiệu đăng nhập dùng Light 300. Ở đây điện thoại tương ứng chiều rộng tối đa 767px; các giá trị rem vẫn tôn trọng cỡ chữ mặc định của trình duyệt.
 
 Menu được thu gọn từ 1190px để giữ chữ dễ đọc. Dưới 520px, liên kết đăng ký tư vấn nằm trong menu; các nút ở phần đầu trang chủ xếp dọc. Bảng dữ liệu giữ vùng cuộn ngang riêng khi nội dung rộng.
+
+## Giao diện quản trị
+
+Giao diện quản trị tham khảo bố cục sáng của [ArchitectUI React Free](https://demo.dashboardpack.com/architectui-react-free/) từ DashboardPack: thanh công cụ cố định, menu bên trái thu gọn, thẻ thống kê và bảng dữ liệu. Các thành phần được viết bằng React và CSS của dự án, sử dụng Lucide và font Be Vietnam Pro đã có; không cài thêm thư viện dashboard.
+
+Riêng Admin dùng tiêu đề trang 24px trên desktop, 20–22px trên màn hình nhỏ; menu 13px, bảng 14px; nhãn phụ 12–13px để phù hợp bố cục quản lý nhiều dữ liệu.
+
+`src/components/AdminShell.jsx` cung cấp điều hướng, tìm chức năng, menu điện thoại và đăng xuất. `src/pages/AdminOverview.jsx` hiển thị số liệu thật từ API tổng quan và báo cáo, chọn năm, lọc đăng ký đã xác nhận và trạng thái dữ liệu rỗng. `src/admin.css` chỉ áp dụng bên trong `.admin-shell`. Trên màn hình rộng tối đa 900px, menu chuyển thành ngăn mở bằng nút và hỗ trợ phím Escape; bảng giữ vùng cuộn ngang riêng.
 
 ## Nguồn minh họa khác
 

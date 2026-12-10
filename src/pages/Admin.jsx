@@ -23,7 +23,6 @@ import {
   Trash2,
   X,
   Check,
-  ArrowRight,
   Mail,
 } from "lucide-react";
 import {
@@ -41,6 +40,9 @@ import {
 import { languages, languageName } from "../../shared/languages.js";
 import { proficiencyFor, skillLabels } from "../../shared/proficiency.js";
 import RecruitmentPanel from "./RecruitmentPanel.jsx";
+import AdminShell from "../components/AdminShell.jsx";
+import Overview from "./AdminOverview.jsx";
+import "../admin.css";
 const resources = [
   ["overview", "Tổng quan", LayoutDashboard],
   ["courses", "Khóa học", BookOpen],
@@ -185,177 +187,40 @@ function AdminContent() {
     [version, setVersion] = useState(0),
     [notice, setNotice] = useState("");
   const title = resources.find((r) => r[0] === resource)[1];
+  function navigate(next) {
+    setResource(next);
+    setNotice("");
+  }
   return (
-    <div className="admin-layout">
-      <aside className="admin-sidebar">
-        <span className="eyebrow">VINH ENGLISH</span>
-        <h2>Không gian quản trị</h2>
-        <nav aria-label="Quản trị">
-          {resources.map(([key, label, Icon]) => (
-            <button
-              key={key}
-              className={resource === key ? "active" : ""}
-              onClick={() => {
-                setResource(key);
-                setNotice("");
-              }}
-            >
-              <Icon size={19} />
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="admin-sidebar-note">
-          <GraduationCap size={28} />
-          <p>
-            Mỗi dữ liệu được chăm chút.
-            <br />
-            Mỗi hành trình được quan tâm.
-          </p>
+    <AdminShell resources={resources} resource={resource} onNavigate={navigate}>
+      {notice && (
+        <div className="notice" role="status">
+          <Check size={17} />
+          {notice}
         </div>
-      </aside>
-      <div className="admin-main">
-        <div className="admin-heading">
-          <div>
-            <span className="eyebrow">QUẢN LÝ TRUNG TÂM</span>
-            <h1>{title}</h1>
-          </div>
-          <span className="badge">Quản trị viên</span>
-        </div>
-        {notice && (
-          <div className="notice" role="status">
-            <Check size={17} />
-            {notice}
-          </div>
-        )}
-        {resource === "overview" ? (
-          <Overview onNavigate={setResource} key={version} />
-        ) : resource === "materials" ? (
-          <MaterialsPanel />
-        ) : resource === "recruitment" ? (
-          <RecruitmentPanel />
-        ) : resource === "reports" ? (
-          <ReportsPanel />
-        ) : resource === "password" ? (
-          <PasswordForm />
-        ) : (
-          <ResourceTable
-            key={resource}
-            resource={resource}
-            title={title}
-            onSaved={(message) => {
-              setNotice(message);
-              setVersion((v) => v + 1);
-            }}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-function Overview({ onNavigate }) {
-  const { data, error, reload } = useLoad("/admin/overview");
-  if (error)
-    return (
-      <>
-        <ErrorMessage>{error}</ErrorMessage>
-        <button onClick={reload}>Thử lại</button>
-      </>
-    );
-  if (!data) return <Loading />;
-  return (
-    <>
-      <div className="admin-stats">
-        {[
-          ["students", "Học viên", Users],
-          ["courses", "Khóa học", BookOpen],
-          ["classes", "Lớp học", CalendarDays],
-          ["pending", "Đăng ký mới", ClipboardList],
-        ].map(([key, title, Icon]) => (
-          <button
-            className="stat-card"
-            key={key}
-            onClick={() => onNavigate(key === "pending" ? "enrollments" : key)}
-          >
-            <span>
-              <Icon size={21} />
-              {title}
-            </span>
-            <strong>{data[key]}</strong>
-            <small>
-              Xem chi tiết <ArrowRight size={14} />
-            </small>
-          </button>
-        ))}
-      </div>
-      <div className="admin-panel">
-        <div className="panel-heading">
-          <h2>Đăng ký gần đây</h2>
-          <button
-            className="text-button"
-            onClick={() => onNavigate("enrollments")}
-          >
-            Xem tất cả →
-          </button>
-        </div>
-        {data.enrollments.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Học viên</th>
-                  <th>Liên hệ</th>
-                  <th>Ngày đăng ký</th>
-                  <th>Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.enrollments.map((e) => (
-                  <tr key={e.id}>
-                    <td>
-                      <strong>{e.name}</strong>
-                      <small>Đăng ký #{e.id}</small>
-                    </td>
-                    <td>
-                      {e.email}
-                      <small>{e.phone}</small>
-                    </td>
-                    <td>{e.createdAt}</td>
-                    <td>
-                      <span className={`badge ${e.status}`}>
-                        {statusText[e.status]}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <Empty>Chưa có đăng ký nào.</Empty>
-        )}
-      </div>
-      <div className="admin-panel">
-        <h2>
-          <Mail size={21} />
-          Lời nhắn tư vấn ({data.contacts.length})
-        </h2>
-        {data.contacts.length ? (
-          data.contacts.map((c) => (
-            <article className="contact-message" key={c.id}>
-              <strong>{c.name}</strong>
-              <span>
-                {c.email} · {c.phone}
-              </span>
-              <p>{c.message}</p>
-              <small>{c.createdAt}</small>
-            </article>
-          ))
-        ) : (
-          <Empty>Chưa có lời nhắn mới từ trang liên hệ.</Empty>
-        )}
-      </div>
-    </>
+      )}
+      {resource === "overview" ? (
+        <Overview onNavigate={navigate} key={version} />
+      ) : resource === "materials" ? (
+        <MaterialsPanel />
+      ) : resource === "recruitment" ? (
+        <RecruitmentPanel />
+      ) : resource === "reports" ? (
+        <ReportsPanel />
+      ) : resource === "password" ? (
+        <PasswordForm />
+      ) : (
+        <ResourceTable
+          key={resource}
+          resource={resource}
+          title={title}
+          onSaved={(message) => {
+            setNotice(message);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
+    </AdminShell>
   );
 }
 function ResourceTable({ resource, title, onSaved }) {

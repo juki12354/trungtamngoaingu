@@ -56,6 +56,18 @@ function Layout({ user, logout, children }) {
     setOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
+  if (/^\/admin\/?$/i.test(location.pathname)) {
+    return (
+      <div className="admin-route">
+        {user?.role !== "admin" && (
+          <a className="skip-link" href="#main">
+            Đến nội dung chính
+          </a>
+        )}
+        <main id="main">{children}</main>
+      </div>
+    );
+  }
   return (
     <>
       <a className="skip-link" href="#main">
@@ -241,7 +253,7 @@ export default function App() {
       setError(e.message);
     }
   }
-  const context = { catalog, user, setUser, demo, refreshCatalog };
+  const context = { catalog, user, setUser, demo, refreshCatalog, logout };
   return (
     <AppContext.Provider value={context}>
       <Layout user={user} logout={logout}>
