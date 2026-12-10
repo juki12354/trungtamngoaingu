@@ -9,8 +9,11 @@ import {
   ErrorMessage,
   Success,
   money,
+  date,
   LanguageSelect,
 } from "../lib";
+const canEnroll = (cls) =>
+  cls?.effectiveStatus === "enrolling" && cls.enrolled < cls.capacity;
 export function Enrollment() {
   const { catalog, user, refreshCatalog } = useApp();
   const [params] = useSearchParams();
@@ -25,7 +28,14 @@ export function Enrollment() {
         "",
     ),
   );
-  const [classId, setClassId] = useState(String(initialClass?.id || ""));
+  const [classId, setClassId] = useState(
+    canEnroll(initialClass) ? String(initialClass.id) : "",
+  );
+  const [classNotice, setClassNotice] = useState(
+    params.has("class") && !canEnroll(initialClass)
+      ? "Lớp từ liên kết không còn nhận đăng ký hoặc đã đủ chỗ. Vui lòng chọn lớp khác đang mở."
+      : "",
+  );
   const [language, setLanguage] = useState(
     catalog.courses.find((c) => c.id === Number(courseId))?.language || "en",
   );
@@ -33,11 +43,16 @@ export function Enrollment() {
     [error, setError] = useState(""),
     [result, setResult] = useState(null);
   const classes = catalog.classes.filter(
-    (c) => c.courseId === Number(courseId) && c.effectiveStatus === "enrolling",
+    (c) => c.courseId === Number(courseId) && canEnroll(c),
   );
+  const selectedClass = classes.find((c) => c.id === Number(classId));
   const course = catalog.courses.find((c) => c.id === Number(courseId));
   async function submit(e) {
     e.preventDefault();
+    if (!selectedClass) {
+      setError("Vui lòng chọn lớp đang mở và còn chỗ trước khi gửi đăng ký.");
+      return;
+    }
     setBusy(true);
     setError("");
     const body = Object.fromEntries(new FormData(e.currentTarget));
@@ -48,6 +63,8 @@ export function Enrollment() {
       refreshCatalog().catch(() => {});
     } catch (e) {
       setError(e.message);
+      setClassId("");
+      await refreshCatalog().catch(() => {});
     } finally {
       setBusy(false);
     }
@@ -131,6 +148,7 @@ export function Enrollment() {
                     ),
                   );
                   setClassId("");
+                  setClassNotice("");
                 }}
               />
               <Field label="Khóa học *">
@@ -139,6 +157,7 @@ export function Enrollment() {
                   onChange={(e) => {
                     setCourseId(e.target.value);
                     setClassId("");
+                    setClassNotice("");
                   }}
                   required
                 >
@@ -154,26 +173,31 @@ export function Enrollment() {
               </Field>
               <Field label="Lớp, ca học và cơ sở *">
                 <select
-                  value={classId}
-                  onChange={(e) => setClassId(e.target.value)}
+                  value={selectedClass ? classId : ""}
+                  onChange={(e) => {
+                    setClassId(e.target.value);
+                    setClassNotice("");
+                  }}
+                  disabled={busy || !classes.length}
                   required
                 >
                   <option value="">Chọn lớp học</option>
                   {classes.map((c) => (
-                    <option
-                      key={c.id}
-                      value={c.id}
-                      disabled={c.enrolled >= c.capacity}
-                    >
-                      {c.name} · {c.schedule} · {c.campus}
-                      {c.enrolled >= c.capacity ? " (Đã đủ chỗ)" : ""}
+                    <option key={c.id} value={c.id}>
+                      {c.name} · {c.schedule} · {c.campus} · Khai giảng{" "}
+                      {date(c.startDate)} · Còn {c.capacity - c.enrolled} chỗ
                     </option>
                   ))}
                 </select>
               </Field>
+              {classNotice && (
+                <p className="form-hint" role="status">
+                  {classNotice}
+                </p>
+              )}
               {!classes.length && (
-                <p className="muted">
-                  Chưa có lớp mở cho khóa này.{" "}
+                <p className="muted" role="status">
+                  Chưa có lớp còn nhận đăng ký cho khóa này.{" "}
                   <Link to="/lien-he">Liên hệ tư vấn</Link>
                 </p>
               )}
@@ -191,7 +215,7 @@ export function Enrollment() {
                 đăng ký này.
               </label>
               <ErrorMessage>{error}</ErrorMessage>
-              <button className="button full" disabled={busy}>
+              <button className="button full" disabled={busy || !selectedClass}>
                 {busy ? "Đang gửi đăng ký…" : "Gửi đăng ký khóa học"}
                 <ArrowRight size={18} />
               </button>

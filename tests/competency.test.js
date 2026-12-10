@@ -145,9 +145,29 @@ test("competency attempts grade snapshots and recommend only matching-language, 
     await db
       .prepare("UPDATE classes SET status='completed' WHERE courseId=?")
       .run(target);
-    const empty = await call("/placement", { token: attempt.token });
-    assert.equal(empty.body.recommendations.classes.length, 0);
-    assert.equal(empty.body.recommendations.courseId, target);
+    const previousClasses = await db
+      .prepare("SELECT * FROM classes WHERE courseId=? ORDER BY id")
+      .all(target);
+    const renewed = await call("/placement", { token: attempt.token });
+    assert.equal(renewed.body.recommendations.classes.length, 3);
+    assert.equal(renewed.body.recommendations.courseId, target);
+    assert.ok(
+      renewed.body.recommendations.classes.every(
+        (cls) =>
+          cls.language === "ja" &&
+          cls.levelCode === "N3" &&
+          cls.available > 0 &&
+          !previousClasses.some((old) => old.id === cls.id),
+      ),
+    );
+    assert.deepEqual(
+      (
+        await db
+          .prepare("SELECT * FROM classes WHERE courseId=? ORDER BY id")
+          .all(target)
+      ).filter((cls) => previousClasses.some((old) => old.id === cls.id)),
+      previousClasses,
+    );
     assert.equal(
       (await db.prepare("SELECT count(*) n FROM placement_results").get()).n,
       1,

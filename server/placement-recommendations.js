@@ -1,5 +1,7 @@
 import { classStatus } from "./domain.js";
+import { ensureUpcomingClasses } from "./class-availability.js";
 export async function recommendClasses(db, language, levelCode) {
+  await ensureUpcomingClasses(db);
   const courses = await db
     .prepare(
       "SELECT id,name,language,levelCode FROM courses WHERE language=? AND levelCode=? AND category NOT IN ('Trẻ em','Thiếu niên') ORDER BY id",

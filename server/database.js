@@ -6,6 +6,7 @@ import { addClassOptions } from "../scripts/add-class-options.mjs";
 import { addMultilingual } from "./multilingual.js";
 import { seedCompetency } from "./competency-seed.js";
 import { backfillQuestionLinks } from "./content-relations.js";
+import { ensureUpcomingClasses } from "./class-availability.js";
 
 // Keep the existing SQLite SQL/API names at the database boundary. Quoted
 // strings and identifiers are tokens, so question marks inside text stay intact.
@@ -191,6 +192,7 @@ export async function connectDatabase({
         await addMultilingual(db);
         await seedCompetency(db);
         await backfillQuestionLinks(db);
+        await ensureUpcomingClasses(db);
       });
     } catch (error) {
       await db.close();

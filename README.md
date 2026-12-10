@@ -6,6 +6,8 @@ Bản cập nhật ngày 31/10/2026 hỗ trợ **Anh, Trung, Hàn, Nhật, Pháp
 
 Chạy `npm.cmd run backup` rồi `npm.cmd run seed:languages` để nâng cấp database local; ứng dụng cũng tự nâng cấp khi khởi động. Bộ SQL Server trong [database/sqlserver](database/sqlserver/README.md) có script nâng cấp riêng cho database đã tạo.
 
+Từ 10/12/2026, khóa đã có lịch tự bổ sung ba ca cho đợt tiếp theo khi hết lớp còn nhận đăng ký; tổng số lớp tăng theo các đợt khai giảng. Lịch và đăng ký cũ được giữ nguyên. Trang đăng ký hiển thị ngày khai giảng, chỗ còn trống và yêu cầu chọn lại nếu mở liên kết lớp đã đóng. Xem [cách duy trì lớp đang tuyển sinh](docs/CLASS-SCHEDULES.md).
+
 ## Quan hệ dữ liệu
 
 Bản cập nhật 05/11/2026: nối đầy đủ 17 bảng qua 19 khóa ngoại; `news` có tác giả, `metadata` có người cập nhật và câu hỏi được nối với lượt kiểm tra. Xem [các quan hệ mới và cách cập nhật sơ đồ SSMS](docs/CONNECTED-TABLES.md). Database SQL Server đã có chạy script `11`; SQLite/PostgreSQL tự nâng cấp khi khởi động.

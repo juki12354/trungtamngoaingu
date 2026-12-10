@@ -24,6 +24,7 @@ import { mountManagement } from "./management.js";
 import { mountRecruitment } from "./recruitment.js";
 import { recordContentUpdate } from "./content-relations.js";
 import { mountChat } from "./chat.js";
+import { ensureUpcomingClasses } from "./class-availability.js";
 const fail = (status, message) =>
   Object.assign(new Error(message), {
     status,
@@ -212,7 +213,8 @@ export async function createApp({
     }
   });
   mountChat(app, { db }, chat);
-  app.get("/api/catalog", async (_req, res) =>
+  app.get("/api/catalog", async (_req, res) => {
+    await ensureUpcomingClasses(db);
     res.json({
       courses: (await all("courses")).reverse().map(({ material, ...c }) => c),
       teachers: (await all("teachers")).reverse(),
@@ -220,8 +222,8 @@ export async function createApp({
       news: (await all("news")).reverse(),
       campuses,
       languages: languages.map((l) => ({ ...l, ...proficiencyFor(l.code) })),
-    }),
-  );
+    });
+  });
   app.get("/api/auth/me", (req, res) =>
     res.json({
       user: safeUser(req.user),
