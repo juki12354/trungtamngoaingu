@@ -88,6 +88,9 @@ function Layout({ user, logout, children }) {
                 {label}
               </NavLink>
             ))}
+            <Link className="mobile-consultation" to="/tu-van">
+              Đăng ký tư vấn <ArrowUpRight size={16} />
+            </Link>
             <Link
               className="mobile-login"
               to={
