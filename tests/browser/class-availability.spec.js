@@ -166,3 +166,36 @@ test("a rejected registration refreshes choices and waits for a new selection", 
   expect(catalogRequests).toBe(2);
   expect(submissions).toBe(1);
 });
+
+test("schedule and course detail show registerable classes before older closed classes", async ({
+  page,
+  request,
+}) => {
+  const { catalog, available } = await availableCatalog(request);
+  const closed = {
+    ...available,
+    id: Math.max(...catalog.classes.map((cls) => cls.id)) + 1,
+    name: "LOP-CU-DA-DONG",
+    status: "completed",
+    effectiveStatus: "completed",
+    startDate: "2000-01-01",
+    endDate: "2000-02-01",
+  };
+  await page.route("**/api/catalog", (route) =>
+    route.fulfill({ json: { ...catalog, classes: [closed, available] } }),
+  );
+  for (const path of [
+    `/lich-khai-giang?course=${available.courseId}`,
+    `/khoa-hoc/${available.courseId}`,
+  ]) {
+    await page.goto(path);
+    const rows = page.locator("tbody tr");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first()).toContainText(available.name);
+    await expect(
+      rows.first().getByRole("link", { name: "Đăng ký", exact: true }),
+    ).toHaveAttribute("href", `/dang-ky?class=${available.id}`);
+    await expect(rows.nth(1)).toContainText(closed.name);
+    await expect(rows.nth(1)).toContainText("Đã đóng");
+  }
+});

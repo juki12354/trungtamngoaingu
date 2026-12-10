@@ -230,6 +230,15 @@ export function ClassTable({ classes }) {
     return (
       <Empty>Chưa có lớp học phù hợp. Vui lòng liên hệ để được tư vấn.</Empty>
     );
+  const canEnroll = (cls) =>
+    cls.effectiveStatus === "enrolling" && cls.enrolled < cls.capacity;
+  const sortedClasses = [...classes].sort(
+    (a, b) =>
+      Number(canEnroll(b)) - Number(canEnroll(a)) ||
+      a.startDate.localeCompare(b.startDate) ||
+      a.startTime.localeCompare(b.startTime) ||
+      a.id - b.id,
+  );
   return (
     <div className="table-wrap">
       <table>
@@ -246,12 +255,10 @@ export function ClassTable({ classes }) {
           </tr>
         </thead>
         <tbody>
-          {classes.map((cls) => {
+          {sortedClasses.map((cls) => {
             const c = catalog.courses.find((v) => v.id === cls.courseId),
               t = catalog.teachers.find((v) => v.id === cls.teacherId),
-              closed =
-                cls.enrolled >= cls.capacity ||
-                cls.effectiveStatus !== "enrolling";
+              closed = !canEnroll(cls);
             return (
               <tr key={cls.id}>
                 <td>
