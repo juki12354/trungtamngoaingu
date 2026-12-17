@@ -176,9 +176,8 @@ const defaults = {
 export default function Admin() {
   const { user } = useApp();
   const [params, setParams] = useSearchParams();
-  const resource =
-    resources.find(([key]) => key === params.get("tab"))?.[0] || "overview";
-  if (resource === "payments" && user?.role !== "admin")
+  const showPayments = params.get("tab") === "payments";
+  if (showPayments && user?.role !== "admin")
     return <Navigate to="/hoc-vien?tab=payments" replace />;
   if (!user) return <Navigate to="/dang-nhap?next=/admin" replace />;
   if (user.role !== "admin")
@@ -190,19 +189,25 @@ export default function Admin() {
     );
   return (
     <AdminContent
-      resource={resource}
-      setResource={(key) =>
-        setParams(key === "overview" ? {} : { tab: key }, { replace: true })
+      showPayments={showPayments}
+      setShowPayments={(show) =>
+        setParams(show ? { tab: "payments" } : {}, { replace: true })
       }
     />
   );
 }
-function AdminContent({ resource, setResource }) {
-  const [version, setVersion] = useState(0),
+function AdminContent({ showPayments, setShowPayments }) {
+  const [section, setSection] = useState("overview"),
+    [version, setVersion] = useState(0),
     [notice, setNotice] = useState("");
+  const resource = showPayments ? "payments" : section;
   const title = resources.find((r) => r[0] === resource)[1];
   function navigate(next) {
-    setResource(next);
+    // Only tuition needs a shareable URL. Switch other tables immediately so
+    // their identically named controls cannot receive input on the old table.
+    if (next !== "payments") setSection(next);
+    if (showPayments !== (next === "payments"))
+      setShowPayments(next === "payments");
     setNotice("");
   }
   return (

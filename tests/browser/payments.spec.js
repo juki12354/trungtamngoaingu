@@ -190,6 +190,13 @@ test("an admin opening the student tuition link goes directly to payment managem
   await page.goto("/hoc-vien?tab=payments");
   await expect(page).toHaveURL("/admin?tab=payments");
   await expect(page.getByLabel("Tìm học phí")).toBeVisible();
+  const menu = page.getByRole("navigation", { name: "Quản trị" });
+  await button(menu, "Khóa học").click();
+  await expect(page).toHaveURL("/admin");
+  await expect(page.getByLabel("Ngôn ngữ quản lý")).toBeVisible();
+  await button(menu, "Học phí").click();
+  await expect(page).toHaveURL("/admin?tab=payments");
+  await expect(page.getByLabel("Tìm học phí")).toBeVisible();
   expect(studentRequests).toEqual([]);
 });
 
