@@ -16,7 +16,8 @@ export function Login() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const next = params.get("next"),
-    candidate = next === "/ung-tuyen";
+    candidate = next === "/ung-tuyen",
+    tuition = next?.split("&")[0] === "/hoc-vien?tab=payments";
   if (user) return <Navigate replace to={destination(user, next)} />;
   async function submit(e) {
     e.preventDefault();
@@ -67,14 +68,18 @@ export function Login() {
               ? candidate
                 ? "Tạo tài khoản ứng viên"
                 : "Tạo tài khoản học viên"
-              : "Chào mừng trở lại!"}
+              : tuition
+                ? "Đăng nhập để xem học phí"
+                : "Chào mừng trở lại!"}
           </h2>
           <p>
             {candidate
               ? "Đăng nhập hoặc tạo tài khoản để gửi CV và theo dõi bài kiểm tra tuyển dụng."
-              : register
-                ? "Bắt đầu quản lý hành trình học của bạn."
-                : "Đăng nhập để tiếp tục hành trình học tập."}
+              : tuition
+                ? "Dùng tài khoản đã đăng ký lớp. Bạn có thể thanh toán sau khi trung tâm duyệt lớp và xác nhận học phí."
+                : register
+                  ? "Bắt đầu quản lý hành trình học của bạn."
+                  : "Đăng nhập để tiếp tục hành trình học tập."}
           </p>
           <form onSubmit={submit} key={register ? "register" : "login"}>
             {register && (

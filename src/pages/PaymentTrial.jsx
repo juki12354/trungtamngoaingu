@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { GraduationCap, ShieldCheck, RotateCcw } from "lucide-react";
 import { StudentPayments } from "./StudentPayments";
 import AdminPayments from "./AdminPayments";
@@ -29,6 +30,12 @@ function TrialSession({ reset }) {
           <RotateCcw size={16} /> Làm lại
         </button>
       </div>
+      <p className="trial-guide">
+        Trang này chỉ mô phỏng giao dịch.{" "}
+        <Link className="text-link" to="/hoc-vien?tab=payments">
+          Mở trang học phí của tôi
+        </Link>
+      </p>
       <div
         className="portal-tabs"
         role="group"

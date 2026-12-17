@@ -40,14 +40,16 @@ async function paymentFor(page, enrollmentId) {
   return payments.find((row) => row.enrollmentId === enrollmentId);
 }
 
-async function prepareTuition(page, admin) {
+const studentPassword = "TuitionStudent@1234";
+
+async function preparePendingTuition(page, admin) {
   const profile = {
     name: "Học viên học phí",
     email: `tuition-${randomUUID()}@example.com`,
     phone: "0901234567",
   };
   const signup = await page.request.post("/api/auth/register", {
-    data: { ...profile, password: "TuitionStudent@1234" },
+    data: { ...profile, password: studentPassword },
   });
   expect(signup.status()).toBe(201);
   const login = await admin.post("/api/auth/login", {
@@ -72,16 +74,28 @@ async function prepareTuition(page, admin) {
   expect(registration.status()).toBe(201);
   const { id } = await registration.json();
   expect(await paymentFor(page, id)).toBeUndefined();
+  return { id, tuition, email: profile.email, className: cls.name };
+}
+
+async function approveTuition(admin, id) {
   const approval = await admin.patch(`/api/admin/enrollments/${id}`, {
     data: { status: "confirmed" },
   });
   expect(approval.status()).toBe(200);
+}
+
+async function prepareTuition(page, admin) {
+  const { id, tuition, email, className } = await preparePendingTuition(
+    page,
+    admin,
+  );
+  await approveTuition(admin, id);
   expect(await paymentFor(page, id)).toMatchObject({
     amount: tuition,
     status: "unpaid",
-    className: cls.name,
+    className,
   });
-  return { id, tuition, email: profile.email };
+  return { id, tuition, email };
 }
 
 async function expectReceipt(page) {
@@ -98,6 +112,86 @@ async function expectMobileFit(page) {
     ),
   ).toBe(true);
 }
+
+test("the public tuition link returns students to their fees after login and refresh shows a newly approved class", async ({
+  page,
+  request,
+}) => {
+  const { id, email, className } = await preparePendingTuition(page, request);
+  const logout = await page.request.post("/api/auth/logout", { data: {} });
+  expect(logout.status()).toBe(200);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page
+    .locator(".topbar")
+    .getByRole("link", { name: "Thanh toán học phí", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/dang-nhap\?next=/);
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập để xem học phí" }),
+  ).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Mật khẩu", { exact: true }).fill(studentPassword);
+  await button(page, "Đăng nhập").click();
+  await expect(page).toHaveURL("/hoc-vien?tab=payments");
+  const refresh = button(page, "Làm mới học phí");
+  await expect(refresh).toBeVisible();
+  await expect(page.locator(".tuition-note")).toContainText(
+    "1 đăng ký đang chờ duyệt",
+  );
+  await expect(button(page, "Xem học phí")).toHaveCount(0);
+
+  await approveTuition(request, id);
+  await refresh.click();
+  await expect(button(page, "Xem học phí")).toBeVisible();
+  await expect(page.locator(".tuition-row")).toContainText(className);
+  await expect(page.locator(".tuition-note")).toHaveCount(0);
+  await expectMobileFit(page);
+});
+
+test("the login prompt on registration keeps the selected class linked to the student", async ({
+  page,
+}) => {
+  await page.goto("/dang-ky");
+  const classes = page.getByLabel("Lớp, ca học và cơ sở *");
+  const [classId] = await classes.selectOption({ index: 1 });
+  await page
+    .locator(".registration-grid")
+    .getByRole("link", { name: "Đăng nhập", exact: true })
+    .click();
+  await button(page, "Đăng ký ngay").click();
+  await page.getByLabel("Họ và tên", { exact: true }).fill("Học viên chọn lớp");
+  await page.getByLabel("Số điện thoại", { exact: true }).fill("0981234567");
+  await page
+    .getByLabel("Email", { exact: true })
+    .fill(`class-${randomUUID()}@example.com`);
+  await page.getByLabel("Mật khẩu", { exact: true }).fill(studentPassword);
+  await button(page, "Tạo tài khoản").click();
+  await expect(page).toHaveURL("/dang-ky?class=" + classId);
+  await expect(classes).toHaveValue(classId);
+});
+
+test("an admin opening the student tuition link goes directly to payment management", async ({
+  page,
+}) => {
+  const auth = await page.request.post("/api/auth/login", {
+    data: { email: "admin@vinhenglish.vn", password: "Admin@123456" },
+  });
+  expect(auth.status()).toBe(200);
+  const studentRequests = [];
+  page.on("request", (req) => {
+    if (
+      req.method() === "GET" &&
+      new URL(req.url()).pathname === "/api/payments"
+    )
+      studentRequests.push(req.url());
+  });
+  await page.goto("/hoc-vien?tab=payments");
+  await expect(page).toHaveURL("/admin?tab=payments");
+  await expect(page.getByLabel("Tìm học phí")).toBeVisible();
+  expect(studentRequests).toEqual([]);
+});
 
 test("payOS returns to the selected class and only a server-verified status grants a receipt", async ({
   page,
@@ -132,7 +226,7 @@ test("payOS returns to the selected class and only a server-verified status gran
       };
       return route.fulfill({ json: current });
     }
-    return route.fulfill({ json: { mode: "both", payments: [current] } });
+    return route.fulfill({ json: { mode: "payos", payments: [current] } });
   });
   await page.route("**/api/payments/" + orderCode + "/sync", (route) => {
     if (++checks === 2)
@@ -144,7 +238,13 @@ test("payOS returns to the selected class and only a server-verified status gran
       };
     return route.fulfill({ json: current });
   });
-  await page.goto("/hoc-vien?tab=payments&enrollment=" + id);
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Thanh toán học phí", exact: true })
+    .click();
+  await button(page, "Xem và thanh toán").click();
+  await expect(page).toHaveURL("/hoc-vien?tab=payments&enrollment=" + id);
+  await expect(button(page, "Chuyển khoản ngân hàng")).toHaveCount(0);
   await button(page, "Thanh toán qua payOS").click();
   await expect(page).toHaveURL(back);
   await expect.poll(() => checks).toBe(1);

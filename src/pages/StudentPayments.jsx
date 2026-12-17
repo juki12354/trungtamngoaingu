@@ -33,14 +33,37 @@ function Status({ fee }) {
   );
 }
 
-function PaymentList({ payments, onSelect }) {
-  if (!payments.length)
-    return (
-      <Empty>Học phí sẽ xuất hiện khi trung tâm xác nhận lớp của bạn.</Empty>
-    );
+function PaymentList({ payments, mode, onSelect, pendingCount, refresh }) {
   return (
     <>
-      <h2>Học phí theo lớp</h2>
+      <div className="tuition-heading">
+        <h2>Học phí theo lớp</h2>
+        {refresh && (
+          <button className="text-link text-button" onClick={refresh}>
+            <RefreshCw size={16} /> Làm mới học phí
+          </button>
+        )}
+      </div>
+      {pendingCount > 0 && (
+        <p className="tuition-note" role="status">
+          Bạn có {pendingCount} đăng ký đang chờ duyệt. Chọn{" "}
+          <strong>Làm mới học phí</strong> sau khi trung tâm xác nhận lớp.
+        </p>
+      )}
+      {!payments.length && !pendingCount && (
+        <Empty>
+          Chưa có lớp đã duyệt trong tài khoản này.{" "}
+          <Link className="text-link" to="/lich-khai-giang">
+            Chọn lớp học
+          </Link>
+          <br />
+          Nếu bạn đã đăng ký khi chưa đăng nhập, hãy{" "}
+          <Link className="text-link" to="/lien-he">
+            liên hệ trung tâm
+          </Link>{" "}
+          và cung cấp mã đăng ký để liên kết lớp với tài khoản.
+        </Empty>
+      )}
       {payments.map((fee) => (
         <article className="tuition-row" key={fee.enrollmentId}>
           <div>
@@ -55,7 +78,11 @@ function PaymentList({ payments, onSelect }) {
             className="button small outline"
             onClick={() => onSelect(fee.enrollmentId)}
           >
-            {fee.status === "paid" ? "Xem biên nhận" : "Xem học phí"}
+            {fee.status === "paid"
+              ? "Xem biên nhận"
+              : fee.canPay && payosEnabled(mode)
+                ? "Xem và thanh toán"
+                : "Xem học phí"}
           </button>
         </article>
       ))}
@@ -344,7 +371,13 @@ function History({ history }) {
   );
 }
 
-export function StudentPayments({ enrollmentId, onSelect, request = api }) {
+export function StudentPayments({
+  enrollmentId,
+  onSelect,
+  pendingCount,
+  onRefresh,
+  request = api,
+}) {
   const { data, error, reload } = useLoad("/payments", request);
   const [issue, setIssue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -442,7 +475,19 @@ export function StudentPayments({ enrollmentId, onSelect, request = api }) {
             </p>
           )}
           {!enrollmentId ? (
-            <PaymentList payments={data.payments} onSelect={onSelect} />
+            <PaymentList
+              payments={data.payments}
+              mode={data.mode}
+              onSelect={onSelect}
+              pendingCount={pendingCount}
+              refresh={
+                onRefresh &&
+                (() => {
+                  reload();
+                  onRefresh();
+                })
+              }
+            />
           ) : !fee ? (
             <Empty>Không tìm thấy lớp đã xác nhận trong tài khoản này.</Empty>
           ) : (

@@ -10,6 +10,8 @@ Từ 10/12/2026, khóa đã có lịch tự bổ sung ba ca cho đợt tiếp th
 
 ## Thanh toán học phí
 
+**[Mở trang thanh toán học phí](https://vinh-english-center.onrender.com/hoc-vien?tab=payments)**. Chọn **Thanh toán học phí** ở đầu trang và đăng nhập bằng tài khoản đã đăng ký lớp. Nếu lớp vừa được duyệt, chọn **Làm mới học phí**. Với khoản phải thu qua payOS, chọn **Xem và thanh toán → Thanh toán qua payOS**. Đăng nhập bằng tài khoản quản trị sẽ mở trang quản lý học phí.
+
 **[Bấm thử thanh toán trên website](https://vinh-english-center.onrender.com/thu-thanh-toan)**. Không cần đăng nhập. Chọn vai Học viên để thử đóng tiền, chuyển sang Admin để đối chiếu chuyển khoản rồi trở lại Học viên để xem biên nhận. Mẫu này không thu tiền thật và không cấp quyền truy cập Admin của trung tâm.
 
 Sau khi trung tâm duyệt đăng ký, học viên vào **Học viên → Học phí** để xem khoản thu, thanh toán qua QR payOS hoặc chuyển khoản cho trung tâm, xem lịch sử và in biên nhận. Admin vào **Học phí** để đối chiếu chuyển khoản và theo dõi số tiền đã thu.

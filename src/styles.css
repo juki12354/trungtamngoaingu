@@ -607,6 +607,15 @@ html {
   align-items: center;
   gap: 7px;
 }
+.topbar .tuition-link {
+  font-weight: var(--weight-semibold);
+  min-height: 32px;
+  margin-block: -6px;
+}
+.topbar .tuition-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .header {
   background: #fff;
   position: sticky;
@@ -3093,6 +3102,8 @@ td .text-link {
   .nav.open {
     position: absolute;
     top: 100%;
+    max-height: calc(100dvh - 128px);
+    overflow-y: auto;
     left: 0;
     right: 0;
     background: white;

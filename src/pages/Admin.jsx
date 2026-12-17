@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import {
   MaterialsPanel,
   ReportsPanel,
@@ -175,6 +175,11 @@ const defaults = {
 };
 export default function Admin() {
   const { user } = useApp();
+  const [params, setParams] = useSearchParams();
+  const resource =
+    resources.find(([key]) => key === params.get("tab"))?.[0] || "overview";
+  if (resource === "payments" && user?.role !== "admin")
+    return <Navigate to="/hoc-vien?tab=payments" replace />;
   if (!user) return <Navigate to="/dang-nhap?next=/admin" replace />;
   if (user.role !== "admin")
     return (
@@ -183,11 +188,17 @@ export default function Admin() {
         <p>Vui lòng đăng nhập bằng tài khoản Admin.</p>
       </div>
     );
-  return <AdminContent />;
+  return (
+    <AdminContent
+      resource={resource}
+      setResource={(key) =>
+        setParams(key === "overview" ? {} : { tab: key }, { replace: true })
+      }
+    />
+  );
 }
-function AdminContent() {
-  const [resource, setResource] = useState("overview"),
-    [version, setVersion] = useState(0),
+function AdminContent({ resource, setResource }) {
+  const [version, setVersion] = useState(0),
     [notice, setNotice] = useState("");
   const title = resources.find((r) => r[0] === resource)[1];
   function navigate(next) {

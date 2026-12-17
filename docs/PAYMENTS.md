@@ -1,8 +1,14 @@
 # Thu học phí cho Vinh Languages
 
+## Mở trang học phí trên website
+
+Chọn [Thanh toán học phí](https://vinh-english-center.onrender.com/hoc-vien?tab=payments) ở đầu trang. Đăng nhập bằng tài khoản đã đăng ký lớp. Nếu lớp vừa được duyệt, chọn **Làm mới học phí**. Chọn **Xem và thanh toán** để kiểm tra tên lớp và số tiền trước khi bấm **Thanh toán qua payOS**. Tài khoản Admin mở cùng liên kết sẽ đến mục quản lý học phí.
+
+Nếu bạn đăng ký khi chưa đăng nhập, cung cấp mã đăng ký cho trung tâm. Admin kiểm tra và liên kết đăng ký với đúng tài khoản học viên trong **Đăng ký & điểm → Tiếp nhận**. Chỉ đăng ký đã duyệt có khoản phải thu mới được tạo đơn. Lớp miễn phí và đăng ký cũ chưa có thông tin học phí không bị thu tự động.
+
 ## Dùng thử trên website
 
-Mở [trang thử thanh toán](https://vinh-english-center.onrender.com/thu-thanh-toan) hoặc chọn **Thử thanh toán** trên đầu trang. Không cần đăng nhập hay cài đặt. Chọn một trong hai lớp đã duyệt sẵn.
+Mở [trang thử thanh toán](https://vinh-english-center.onrender.com/thu-thanh-toan) hoặc chọn **Dùng thử thanh toán học phí** ở cuối trang. Không cần đăng nhập hay cài đặt. Chọn một trong hai lớp đã duyệt sẵn.
 
 - **Thanh toán thử** cho phép mô phỏng thành công hoặc hủy. Không có mã QR ngân hàng thật.
 - **Chuyển khoản ngân hàng → Đã chuyển khoản** chuyển đơn sang chờ xác nhận. Bấm **Admin → Đối chiếu**, nhập mã giả như `THU-001`, điền đúng số tiền và đánh dấu đã kiểm tra. Sau khi chọn **Xác nhận mô phỏng**, bấm **Học viên** để xem biên nhận.

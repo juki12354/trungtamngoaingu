@@ -54,6 +54,8 @@ function Logo() {
 function Layout({ user, logout, children }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const admin = user?.role === "admin";
+  const tuitionUrl = admin ? "/admin?tab=payments" : "/hoc-vien?tab=payments";
   useEffect(() => {
     setOpen(false);
     window.scrollTo(0, 0);
@@ -79,8 +81,9 @@ function Layout({ user, logout, children }) {
         <div className="container">
           <span>Một ngôn ngữ mới. Ngàn cơ hội mới.</span>
           <div>
-            <Link to="/thu-thanh-toan">
-              <Wallet size={14} /> Thử thanh toán
+            <Link className="tuition-link" to={tuitionUrl}>
+              <Wallet size={15} />
+              {admin ? "Quản lý học phí" : "Thanh toán học phí"}
             </Link>
             <a href="tel:02383888899">
               <Phone size={12} />
@@ -105,6 +108,13 @@ function Layout({ user, logout, children }) {
                 {label}
               </NavLink>
             ))}
+            <Link
+              className="mobile-login"
+              to={tuitionUrl}
+              onClick={() => setOpen(false)}
+            >
+              {admin ? "Quản lý học phí" : "Học phí của tôi"}
+            </Link>
             <Link className="mobile-consultation" to="/tu-van">
               Đăng ký tư vấn <ArrowUpRight size={16} />
             </Link>
@@ -194,7 +204,12 @@ function Layout({ user, logout, children }) {
             <Link to="/hoc-thu">Đăng ký học thử</Link>
             <Link to="/kiem-tra">Kiểm tra trình độ</Link>
             <Link to="/lich-khai-giang">Lịch khai giảng</Link>
-            <Link to="/hoc-vien">Cổng học viên</Link>
+            <Link to={admin ? "/admin" : "/hoc-vien"}>
+              {admin ? "Trang quản trị" : "Cổng học viên"}
+            </Link>
+            <Link to={tuitionUrl}>
+              {admin ? "Quản lý học phí" : "Học phí của tôi"}
+            </Link>
             <Link to="/thu-thanh-toan">Dùng thử thanh toán học phí</Link>
             <Link to="/lien-he">Liên hệ & tư vấn</Link>
           </div>

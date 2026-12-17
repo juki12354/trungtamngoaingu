@@ -52,6 +52,9 @@ export function Student() {
       <Navigate replace to={"/dang-nhap?next=" + encodeURIComponent(next)} />
     );
   }
+  if (user.role === "admin" && tab === "payments") {
+    return <Navigate replace to="/admin?tab=payments" />;
+  }
   function openTab(key, enrollment) {
     setParams(
       key === "courses" ? {} : { tab: key, ...(enrollment && { enrollment }) },
@@ -134,6 +137,10 @@ function StudentContent({ tab, openTab, enrollmentId }) {
             key={enrollmentId}
             enrollmentId={enrollmentId}
             onSelect={(id) => openTab("payments", id)}
+            pendingCount={
+              data.enrollments.filter((e) => e.status === "pending").length
+            }
+            onRefresh={reload}
           />
         )}
         {tab === "courses" && (
@@ -163,7 +170,8 @@ function StudentContent({ tab, openTab, enrollmentId }) {
                       </p>
                       {e.status === "pending" && (
                         <p className="muted">
-                          Trung tâm đang tiếp nhận đăng ký của bạn.
+                          Trung tâm đang tiếp nhận đăng ký của bạn. Sau khi được
+                          duyệt, mở mục Học phí để xem khoản cần đóng.
                         </p>
                       )}
                       {e.status === "confirmed" && (

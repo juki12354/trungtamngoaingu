@@ -6,6 +6,24 @@
   font-size: var(--text-subheading);
   margin: 0 0 16px;
 }
+.tuition-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.tuition-heading h2 {
+  margin: 0;
+}
+.tuition .tuition-note {
+  padding: 16px 20px;
+  margin: 0 0 16px;
+  border-radius: 9px;
+  background: #eff6ed;
+  color: var(--green);
+}
 .tuition h3 {
   font-size: var(--text-panel);
   margin: 0;

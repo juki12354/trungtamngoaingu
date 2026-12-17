@@ -47,6 +47,11 @@ export function Enrollment() {
   );
   const selectedClass = classes.find((c) => c.id === Number(classId));
   const course = catalog.courses.find((c) => c.id === Number(courseId));
+  const returnTo = selectedClass
+    ? `/dang-ky?class=${selectedClass.id}`
+    : course
+      ? `/dang-ky?course=${course.id}`
+      : "/dang-ky";
   async function submit(e) {
     e.preventDefault();
     if (!selectedClass) {
@@ -97,9 +102,12 @@ export function Enrollment() {
               <h2>Thông tin của bạn</h2>
               {!user && (
                 <p className="form-hint">
-                  Đã có tài khoản?{" "}
-                  <Link to="/dang-nhap?next=/dang-ky">Đăng nhập</Link> để theo
-                  dõi lớp học và học phí sau khi đăng ký.
+                  <Link to={"/dang-nhap?next=" + encodeURIComponent(returnTo)}>
+                    Đăng nhập
+                  </Link>{" "}
+                  trước khi đăng ký để xem lớp và thanh toán học phí sau khi
+                  được duyệt. Nếu đăng ký với tư cách khách, bạn cần nhờ trung
+                  tâm liên kết tài khoản.
                 </p>
               )}
               <div className="form-grid">
