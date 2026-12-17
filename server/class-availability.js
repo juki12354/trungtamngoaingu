@@ -52,15 +52,16 @@ function availableDates(slot, lessons, referenceDate, classes) {
 
 export async function ensureUpcomingClasses(db, referenceDate = today()) {
   return db.transaction(async () => {
-    const [courses, teachers, classes] = await Promise.all([
-      db.prepare("SELECT * FROM courses ORDER BY id").all(),
-      db.prepare("SELECT * FROM teachers ORDER BY id").all(),
-      db
-        .prepare(
-          "SELECT classes.*, (SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND e.status='confirmed') AS enrolled FROM classes ORDER BY startDate DESC,id DESC",
-        )
-        .all(),
-    ]);
+    // A transaction shares one PostgreSQL client across all three reads.
+    const courses = await db.prepare("SELECT * FROM courses ORDER BY id").all();
+    const teachers = await db
+      .prepare("SELECT * FROM teachers ORDER BY id")
+      .all();
+    const classes = await db
+      .prepare(
+        "SELECT classes.*, (SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND e.status='confirmed') AS enrolled FROM classes ORDER BY startDate DESC,id DESC",
+      )
+      .all();
     const open = new Set(
       classes
         .filter(

@@ -60,6 +60,26 @@ async function assertUsableClasses(db, ids, referenceDate) {
   }
 }
 
+test("class availability runs one query at a time on the transaction client", async () => {
+  let busy = false;
+  const db = {
+    transaction: (run) => run(),
+    prepare: () => ({
+      async all() {
+        assert.equal(busy, false, "overlapping queries on one connection");
+        busy = true;
+        await Promise.resolve();
+        busy = false;
+        return [];
+      },
+    }),
+  };
+  assert.deepEqual(await ensureUpcomingClasses(db), {
+    added: [],
+    unavailable: [],
+  });
+});
+
 test("old courses gain three future choices without moving records, and later cohorts remain idempotent under concurrent calls", async () => {
   const app = await createApp({ dbPath: ":memory:", demo: true });
   const db = app.locals.db;
