@@ -174,6 +174,8 @@ test("payOS checkout uses frozen amount, ignores forged browser status, checks s
   const { amount, description, returnUrl, cancelUrl, signature } =
     gateway.requests[0];
   assert.equal(amount, bill.amount);
+  assert.match(description, /^[0-9A-Z]{1,9}$/);
+  assert.equal(Number.parseInt(description, 36), orderCode);
   assert.equal(
     signature,
     sign({ amount, description, orderCode, returnUrl, cancelUrl }),

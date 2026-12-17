@@ -4,6 +4,33 @@ import { test, expect } from "@playwright/test";
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 
+test("admin can find the bank and payOS setup steps when live payments are off", async ({
+  page,
+}) => {
+  const auth = await page.request.post("/api/auth/login", {
+    data: { email: "admin@vinhenglish.vn", password: "Admin@123456" },
+  });
+  expect(auth.status()).toBe(200);
+  await page.route("**/api/admin/payments", (route) =>
+    route.fulfill({ json: { mode: "off", payments: [] } }),
+  );
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/admin");
+  await button(
+    page.getByRole("navigation", { name: "Quản trị" }),
+    "Học phí",
+  ).click();
+  const guide = page.locator(".au-payment-setup");
+  await guide.locator("summary").click();
+  await expect(guide).toContainText("PAYMENT_BANK_ACCOUNT");
+  await expect(guide).toContainText("PAYOS_CHECKSUM_KEY");
+  await expect(guide.locator(".au-webhook-url")).toHaveText(
+    "https://vinh-english-center.onrender.com/api/payments/payos/webhook",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectMobileFit(page);
+});
+
 async function paymentFor(page, enrollmentId) {
   const response = await page.request.get("/api/payments");
   expect(response.status()).toBe(200);

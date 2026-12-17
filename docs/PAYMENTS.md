@@ -29,6 +29,12 @@ Với máy chủ phát triển thông thường dùng SQLite, học viên đăng
 
 ## Bật thanh toán thật trên Render
 
+Trong **Admin → Học phí → Hướng dẫn thiết lập**, bạn có thể xem tên biến và địa chỉ webhook của website. Phần này chỉ hiển thị hướng dẫn. Các giá trị bí mật được nhập trực tiếp tại Render.
+
+**Cách nhanh khi chưa có payOS.** Nếu đã có tài khoản ngân hàng nhận học phí, mở [Render Dashboard](https://dashboard.render.com/), chọn dịch vụ `vinh-english-center`, chọn **Environment → Edit → Add variable**. Thêm ba biến `PAYMENT_BANK_NAME`, `PAYMENT_BANK_ACCOUNT`, `PAYMENT_BANK_OWNER` và đặt `PAYMENT_MODE` thành `manual`. Giữ nguyên các biến cũ cùng tệp `database.env`. Chọn **Save and deploy**. [Render hướng dẫn cách cập nhật biến môi trường](https://render.com/docs/configure-environment-variables).
+
+**Để xác nhận tự động bằng QR**, [tạo tài khoản payOS](https://payos.vn/docs/huong-dan-su-dung/tao-tai-khoan-payos/), xác nhận email, [xác thực cá nhân hoặc tổ chức](https://payos.vn/docs/huong-dan-su-dung/xac-thuc-to-chuc/) và [liên kết tài khoản ngân hàng](https://payos.vn/docs/huong-dan-su-dung/ket-noi-tai-khoan-ngan-hang/) đứng tên chủ thể đã xác thực. Chủ tài khoản tự hoàn tất các bước xác minh và kiểm tra chi phí được hiển thị. Tạo kênh thanh toán để nhận tiền, sau đó khai báo các biến và webhook theo hướng dẫn dưới đây. [Tài liệu tích hợp của payOS](https://payos.vn/tich-hop-thanh-toan-payos-bang-ai-vibe-code/) mô tả từng bước tạo kênh.
+
 Dùng máy chủ production với cơ sở dữ liệu riêng, tài khoản quản trị riêng và địa chỉ HTTPS. Không đưa tài khoản demo lên hệ thống thật. Kiểm tra lại học phí từng khóa, thông tin trung tâm, tài khoản nhận tiền và các đăng ký đã có trước khi bật. Bản đồ án có sẵn dữ liệu minh họa.
 
 1. Triển khai phiên bản này với `NODE_ENV=production` và cơ sở dữ liệu PostgreSQL hiện có. Khởi động ứng dụng sẽ tạo các bảng bổ sung. Sao lưu dữ liệu trước khi nâng cấp.

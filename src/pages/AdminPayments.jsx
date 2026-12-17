@@ -351,6 +351,100 @@ function PaymentDetails({ row, mode, request, onClose, onSaved }) {
   );
 }
 
+function PaymentSetup({ mode }) {
+  const origin =
+    window.location.protocol === "https:"
+      ? window.location.origin
+      : "https://vinh-english-center.onrender.com";
+  return (
+    <details className="au-payment-setup">
+      <summary>
+        {mode === "off"
+          ? "Chưa bật thu tiền thật"
+          : {
+              manual: "Đã bật chuyển khoản trực tiếp",
+              payos: "Đã bật payOS",
+              both: "Đã bật chuyển khoản và payOS",
+            }[mode]}{" "}
+        · Hướng dẫn thiết lập
+      </summary>
+      <p>
+        Chỉ cấu hình khi đã kiểm tra học phí, tài khoản nhận tiền và danh sách
+        lớp thật. Bản dùng thử vẫn hoạt động độc lập.
+      </p>
+      <h3>1. Nhận chuyển khoản và duyệt thủ công</h3>
+      <p>
+        Mở{" "}
+        <a
+          href="https://dashboard.render.com/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Render
+        </a>{" "}
+        → vinh-english-center → Environment → Edit. Chọn Add variable để thêm
+        từng biến, sau đó chọn Save and deploy.
+      </p>
+      <ul>
+        <li>
+          <code>PAYMENT_BANK_NAME</code> — tên ngân hàng.
+        </li>
+        <li>
+          <code>PAYMENT_BANK_ACCOUNT</code> — số tài khoản nhận tiền, giữ số 0 ở
+          đầu.
+        </li>
+        <li>
+          <code>PAYMENT_BANK_OWNER</code> — tên chủ tài khoản theo ngân hàng.
+        </li>
+        <li>
+          <code>PAYMENT_MODE</code> — đặt thành <code>manual</code>.
+        </li>
+      </ul>
+      <p>
+        Học viên cần được duyệt vào lớp. Chỉ xác nhận sau khi đối chiếu số tiền,
+        nội dung và mã giao dịch trên sao kê.
+      </p>
+      <h3>2. Nhận QR qua payOS và tự động xác nhận</h3>
+      <ol>
+        <li>
+          Đăng ký trên{" "}
+          <a href="https://my.payos.vn/" target="_blank" rel="noreferrer">
+            payOS
+          </a>
+          , xác thực chủ thể, liên kết tài khoản ngân hàng cùng tên rồi tạo kênh
+          thanh toán.
+        </li>
+        <li>
+          Nhập ba giá trị của kênh trực tiếp vào Render với tên{" "}
+          <code>PAYOS_CLIENT_ID</code>, <code>PAYOS_API_KEY</code> và{" "}
+          <code>PAYOS_CHECKSUM_KEY</code>. Không chia sẻ khóa hoặc OTP qua chat.
+        </li>
+        <li>
+          Đặt <code>PAYMENT_PUBLIC_URL</code> thành <code>{origin}</code>. Đổi{" "}
+          <code>PAYMENT_MODE</code> thành <code>both</code> nếu đã làm bước 1,
+          hoặc <code>payos</code> nếu chỉ nhận QR. Chọn Save and deploy.
+        </li>
+        <li>
+          Chờ triển khai xong. Trong kênh payOS, lưu địa chỉ webhook bên dưới và
+          kiểm tra thông báo mẫu.
+        </li>
+      </ol>
+      <code className="au-webhook-url">
+        {origin}/api/payments/payos/webhook
+      </code>
+      <p>
+        <a
+          href="https://github.com/juki12354/trungtamngoaingu/blob/main/docs/PAYMENTS.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Xem hướng dẫn đối soát và xử lý giao dịch
+        </a>
+      </p>
+    </details>
+  );
+}
+
 export default function AdminPayments({ request = api }) {
   const { data, error, reload } = useLoad("/admin/payments", request);
   const [query, setQuery] = useState("");
@@ -384,9 +478,7 @@ export default function AdminPayments({ request = api }) {
             Chế độ mô phỏng. Dùng thông tin giả khi đối chiếu giao dịch thử.
           </p>
         )}
-        {data.mode === "off" && (
-          <p className="form-hint">Trung tâm chưa bật thanh toán trực tuyến.</p>
-        )}
+        {data.mode !== "demo" && <PaymentSetup mode={data.mode} />}
         <div className="admin-toolbar">
           <label className="search-box">
             <Search size={18} />

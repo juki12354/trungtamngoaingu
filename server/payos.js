@@ -1,5 +1,5 @@
 import { fail } from "./domain.js";
-import { currentOrder, note, resolveOrder } from "./tuition.js";
+import { currentOrder, resolveOrder } from "./tuition.js";
 
 const unavailable = () =>
   fail(
@@ -34,7 +34,9 @@ export async function checkout(db, config, p) {
     link = await config.payos.paymentRequests.create({
       orderCode: p.orderCode,
       amount: p.amount,
-      description: note(p.orderCode),
+      // Some payOS bank connections allow just nine characters. Base 36
+      // preserves every digit of our 13-digit order code within that limit.
+      description: p.orderCode.toString(36).toUpperCase(),
       returnUrl: destination,
       cancelUrl: destination,
       expiredAt: Math.floor(Date.now() / 1000) + 1800,

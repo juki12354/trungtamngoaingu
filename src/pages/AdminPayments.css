@@ -11,6 +11,46 @@
   min-width: 810px;
 }
 
+.admin-shell .au-payment-setup {
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  border-radius: 6px;
+  background: #f3f7ff;
+  overflow-wrap: anywhere;
+}
+.au-payment-setup summary {
+  color: #294d9e;
+  font-weight: 600;
+  cursor: pointer;
+}
+.au-payment-setup :is(ol, ul) {
+  padding-left: 22px;
+}
+.au-payment-setup p,
+.au-payment-setup li {
+  margin: 8px 0;
+}
+.au-payment-setup h3 {
+  font-size: 16px;
+  margin-top: 20px;
+}
+.au-payment-setup a {
+  text-decoration: underline;
+  color: #294d9e;
+}
+.au-payment-setup code {
+  font-size: 14px;
+  color: #203454;
+  user-select: all;
+}
+.au-webhook-url {
+  display: block;
+  background: white;
+  padding: 10px 12px;
+  border: 1px solid var(--au-border);
+  border-radius: 5px;
+}
+
 .admin-shell .au-payments td:nth-child(3) strong,
 .admin-shell .au-payments td:last-child {
   white-space: nowrap;
