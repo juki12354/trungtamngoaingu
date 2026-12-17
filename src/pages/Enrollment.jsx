@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { EnrollmentCheckout } from "./EnrollmentCheckout";
 import {
   useApp,
   api,
@@ -16,7 +17,8 @@ const canEnroll = (cls) =>
   cls?.effectiveStatus === "enrolling" && cls.enrolled < cls.capacity;
 export function Enrollment() {
   const { catalog, user, refreshCatalog } = useApp();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const checkoutId = Number(params.get("checkout"));
   const initialClass = catalog.classes.find(
     (c) => c.id === Number(params.get("class")),
   );
@@ -65,7 +67,11 @@ export function Enrollment() {
     try {
       const data = await api("/enrollments", { method: "POST", body });
       setResult(data);
-      refreshCatalog().catch(() => {});
+      if (data.showCheckout) {
+        setParams({ checkout: data.id }, { replace: true });
+      } else {
+        refreshCatalog().catch(() => {});
+      }
     } catch (e) {
       setError(e.message);
       setClassId("");
@@ -74,6 +80,17 @@ export function Enrollment() {
       setBusy(false);
     }
   }
+  if (Number.isSafeInteger(checkoutId) && checkoutId > 0) {
+    return (
+      <EnrollmentCheckout
+        key={checkoutId + "-" + (user?.id ?? "guest")}
+        id={checkoutId}
+        justRegistered={result?.showCheckout && result.id === checkoutId}
+        returning={params.has("status") || params.has("cancel")}
+      />
+    );
+  }
+  const qr = catalog.payosEnabled && course?.tuition > 0;
   return (
     <>
       <PageHeading
@@ -85,7 +102,7 @@ export function Enrollment() {
       </PageHeading>
       <section className="section container registration-grid">
         <div className="form-panel">
-          {result ? (
+          {result && !result.showCheckout ? (
             <Success
               title="Đăng ký thành công!"
               to={user ? "/hoc-vien" : "/khoa-hoc"}
@@ -105,9 +122,8 @@ export function Enrollment() {
                   <Link to={"/dang-nhap?next=" + encodeURIComponent(returnTo)}>
                     Đăng nhập
                   </Link>{" "}
-                  trước khi đăng ký để xem lớp và thanh toán học phí sau khi
-                  được duyệt. Nếu đăng ký với tư cách khách, bạn cần nhờ trung
-                  tâm liên kết tài khoản.
+                  để lưu đăng ký và xem lại học phí trong tài khoản. Nếu đăng ký
+                  với tư cách khách, bạn cần nhờ trung tâm liên kết tài khoản.
                 </p>
               )}
               <div className="form-grid">
@@ -220,6 +236,13 @@ export function Enrollment() {
                   placeholder="Mục tiêu học tập hoặc điều bạn muốn chúng tôi biết…"
                 />
               </Field>
+              {qr && (
+                <p className="form-hint">
+                  Sau khi gửi, bạn sẽ thấy mã QR payOS cho học phí{" "}
+                  {money(course.tuition)}. Chỉ chuyển tiền khi đã kiểm tra đúng
+                  lớp và số tiền. Trung tâm sẽ duyệt lớp riêng.
+                </p>
+              )}
               <label className="check-field">
                 <input type="checkbox" required />
                 Tôi đồng ý để trung tâm sử dụng thông tin trên để liên hệ về
@@ -261,8 +284,14 @@ export function Enrollment() {
             <li>
               <span>02</span>
               <div>
-                <strong>Trung tâm xác nhận</strong>
-                <p>Tư vấn lộ trình và giải đáp thắc mắc.</p>
+                <strong>
+                  {qr ? "Quét mã QR payOS" : "Trung tâm xác nhận"}
+                </strong>
+                <p>
+                  {qr
+                    ? "Mở ứng dụng ngân hàng để thanh toán."
+                    : "Tư vấn lộ trình và giải đáp thắc mắc."}
+                </p>
               </div>
             </li>
             <li>

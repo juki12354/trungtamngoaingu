@@ -14,7 +14,7 @@ Từ 10/12/2026, khóa đã có lịch tự bổ sung ba ca cho đợt tiếp th
 
 **[Bấm thử thanh toán trên website](https://vinh-english-center.onrender.com/thu-thanh-toan)**. Không cần đăng nhập. Chọn vai Học viên để thử đóng tiền, chuyển sang Admin để đối chiếu chuyển khoản rồi trở lại Học viên để xem biên nhận. Mẫu này không thu tiền thật và không cấp quyền truy cập Admin của trung tâm.
 
-Sau khi trung tâm duyệt đăng ký, học viên vào **Học viên → Học phí** để xem khoản thu, thanh toán qua QR payOS hoặc chuyển khoản cho trung tâm, xem lịch sử và in biên nhận. Admin vào **Học phí** để đối chiếu chuyển khoản và theo dõi số tiền đã thu.
+Khi payOS được bật, mã QR hiện ngay sau khi đăng ký thành công lớp có học phí. Học viên có thể mở lại mã trong **Học viên → Học phí**. Khách có thể xem lại trên cùng trình duyệt trong một giờ. Trung tâm duyệt lớp riêng để mở lịch học và tài liệu. Admin vào **Học phí** để đối chiếu giao dịch và theo dõi số tiền đã thu.
 
 Chạy `npm.cmd run demo:payments` để dùng hai lớp mẫu trên [bản thử riêng](http://127.0.0.1:3015/hoc-vien?tab=payments). Dữ liệu chỉ nằm trong bộ nhớ. Bản triển khai mặc định tắt thu tiền thật cho đến khi có cấu hình. Xem [hướng dẫn thử và kết nối thanh toán](docs/PAYMENTS.md).
 

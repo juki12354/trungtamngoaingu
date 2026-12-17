@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Banknote,
   FileSearch,
@@ -15,6 +16,7 @@ import {
   Field,
   Loading,
   money,
+  useApp,
   useLoad,
 } from "../lib";
 import { paymentLabels, providerLabels } from "./paymentLabels";
@@ -228,6 +230,7 @@ function ManualReview({ row, busy, submit }) {
 }
 
 function PaymentDetails({ row, mode, request, onClose, onSaved }) {
+  const { user } = useApp();
   const dialog = useRef(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -271,7 +274,16 @@ function PaymentDetails({ row, mode, request, onClose, onSaved }) {
         <strong>{row.studentName}</strong> · {row.email}
         <p>
           {row.className} · {row.courseName}
+          {row.enrollmentStatus === "pending" && " · Chờ duyệt lớp"}
         </p>
+        {user?.email === row.email && ["payos", "both"].includes(mode) && (
+          <Link
+            className="text-link"
+            to={"/dang-ky?checkout=" + row.enrollmentId}
+          >
+            Xem học phí và mã QR của tôi
+          </Link>
+        )}
         <div className="au-payment-line">
           <strong>
             {row.status === "legacy"

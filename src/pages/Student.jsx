@@ -170,10 +170,19 @@ function StudentContent({ tab, openTab, enrollmentId }) {
                       </p>
                       {e.status === "pending" && (
                         <p className="muted">
-                          Trung tâm đang tiếp nhận đăng ký của bạn. Sau khi được
-                          duyệt, mở mục Học phí để xem khoản cần đóng.
+                          Trung tâm đang tiếp nhận đăng ký của bạn.
                         </p>
                       )}
+                      {e.status === "pending" &&
+                        catalog.payosEnabled &&
+                        course?.tuition > 0 && (
+                          <Link
+                            className="button small outline"
+                            to={"/dang-ky?checkout=" + e.id}
+                          >
+                            <Wallet size={17} /> Xem học phí và mã QR
+                          </Link>
+                        )}
                       {e.status === "confirmed" && (
                         <button
                           className="button small outline"

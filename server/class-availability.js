@@ -1,4 +1,9 @@
-import { checkSchedule, formatSchedule, today } from "./domain.js";
+import {
+  checkSchedule,
+  formatSchedule,
+  occupiedEnrollment,
+  today,
+} from "./domain.js";
 import { classDates } from "./public-content.js";
 import { schemas } from "./schemas.js";
 import { campuses } from "./campuses.js";
@@ -59,7 +64,7 @@ export async function ensureUpcomingClasses(db, referenceDate = today()) {
       .all();
     const classes = await db
       .prepare(
-        "SELECT classes.*, (SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND e.status='confirmed') AS enrolled FROM classes ORDER BY startDate DESC,id DESC",
+        `SELECT classes.*, (SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND ${occupiedEnrollment}) AS enrolled FROM classes ORDER BY startDate DESC,id DESC`,
       )
       .all();
     const open = new Set(

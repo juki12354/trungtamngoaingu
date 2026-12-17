@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { api, Empty, ErrorMessage, Loading, money, useLoad } from "../lib";
 import { paymentLabels, providerLabels } from "./paymentLabels";
+import { PayosQr, payosCheckoutUrl } from "./PayosQr";
 import "./StudentPayments.css";
 
 const formatTime = (iso) =>
@@ -46,8 +47,15 @@ function PaymentList({ payments, mode, onSelect, pendingCount, refresh }) {
       </div>
       {pendingCount > 0 && (
         <p className="tuition-note" role="status">
-          Bạn có {pendingCount} đăng ký đang chờ duyệt. Chọn{" "}
-          <strong>Làm mới học phí</strong> sau khi trung tâm xác nhận lớp.
+          Bạn có {pendingCount} đăng ký đang chờ duyệt.{" "}
+          {payosEnabled(mode) ? (
+            "Bạn có thể đóng học phí trước cho lớp đã mở thanh toán. Trung tâm vẫn cần duyệt đăng ký của bạn."
+          ) : (
+            <>
+              Chọn <strong>Làm mới học phí</strong> sau khi trung tâm xác nhận
+              lớp.
+            </>
+          )}
         </p>
       )}
       {!payments.length && !pendingCount && (
@@ -70,6 +78,7 @@ function PaymentList({ payments, mode, onSelect, pendingCount, refresh }) {
             <h3>{fee.courseName}</h3>
             <p>
               {fee.className} · Đăng ký #{fee.enrollmentId}
+              {fee.enrollmentStatus === "pending" && " · Chờ duyệt lớp"}
             </p>
           </div>
           <strong>{fee.status === "legacy" ? "—" : money(fee.amount)}</strong>
@@ -80,9 +89,13 @@ function PaymentList({ payments, mode, onSelect, pendingCount, refresh }) {
           >
             {fee.status === "paid"
               ? "Xem biên nhận"
-              : fee.canPay && payosEnabled(mode)
-                ? "Xem và thanh toán"
-                : "Xem học phí"}
+              : fee.provider === "payos" &&
+                  fee.status === "pending" &&
+                  fee.qrCode
+                ? "Xem mã QR"
+                : fee.canPay && payosEnabled(mode)
+                  ? "Xem và thanh toán"
+                  : "Xem học phí"}
           </button>
         </article>
       ))}
@@ -126,6 +139,12 @@ function PaymentSheet({ fee }) {
       <div className="eyebrow">VINH LANGUAGES</div>
       <h2>{paid ? "Biên nhận học phí" : "Thông tin học phí"}</h2>
       <Status fee={fee} />
+      {fee.enrollmentStatus === "pending" && (
+        <p className="tuition-note">
+          Đăng ký lớp đang chờ duyệt. Sau khi thanh toán, bạn vẫn cần chờ trung
+          tâm xác nhận lớp.
+        </p>
+      )}
       <dl>
         <Detail label="Học viên" value={fee.studentName} />
         <Detail label="Khóa học" value={fee.courseName} />
@@ -226,9 +245,12 @@ function BankTransfer({ fee, submit, reload }) {
   );
 }
 
-function Checkout({ fee, mode, submit, reload }) {
+function Checkout({ fee, mode, submit, reload, busy }) {
   const start = (provider) =>
     submit("", { provider, enrollmentId: fee.enrollmentId });
+  const allowTransfer =
+    fee.enrollmentStatus !== "pending" &&
+    ["demo", "manual", "both"].includes(mode);
   if (fee.status === "paid")
     return (
       <>
@@ -292,22 +314,13 @@ function Checkout({ fee, mode, submit, reload }) {
       );
     if (fee.provider === "payos" && payosEnabled(mode))
       return (
-        <>
-          <h3>Đang chờ payOS xác nhận</h3>
-          <p>
-            Nếu đã chuyển tiền, hãy kiểm tra giao dịch trước khi tiếp tục để
-            tránh thanh toán hai lần.
-          </p>
-          <button className="button full" onClick={() => submit("/sync")}>
-            <RefreshCw size={17} /> Kiểm tra giao dịch
-          </button>
-          <button
-            className="button full outline"
-            onClick={() => start("payos")}
-          >
-            Tiếp tục thanh toán
-          </button>
-        </>
+        <PayosQr
+          fee={fee}
+          reload={reload}
+          onCheck={() => submit("/sync")}
+          onRetry={() => start("payos")}
+          busy={busy}
+        />
       );
   }
   if (!fee.canPay || mode === "off")
@@ -332,13 +345,13 @@ function Checkout({ fee, mode, submit, reload }) {
           <QrCode size={19} /> Thanh toán qua payOS
         </button>
       )}
-      {["demo", "manual", "both"].includes(mode) && (
+      {allowTransfer && (
         <button className="button outline full" onClick={() => start("manual")}>
           <Landmark size={19} /> Chuyển khoản ngân hàng
         </button>
       )}
-      {payosEnabled(mode) && <p>payOS mở trang quét mã QR để thanh toán.</p>}
-      {["manual", "both"].includes(mode) && (
+      {payosEnabled(mode) && <p>Chọn payOS để xem mã QR thanh toán.</p>}
+      {allowTransfer && mode !== "demo" && (
         <p>
           Với chuyển khoản trực tiếp, trung tâm kiểm tra sau khi bạn báo đã
           chuyển tiền.
@@ -396,19 +409,19 @@ export function StudentPayments({
           body,
         },
       );
+      // A previous return URL can still have gateway parameters after retry.
+      if (body?.provider === "payos" && order.qrCode)
+        synced.current = order.orderCode;
       if (
         container.current &&
         body?.provider === "payos" &&
-        order.status === "pending"
+        order.status === "pending" &&
+        !order.qrCode &&
+        !order.qrExpiresAt
       ) {
-        const url = new URL(order.checkoutUrl || "/", window.location.origin);
-        if (
-          url.origin !== "https://pay.payos.vn" ||
-          url.username ||
-          url.password
-        )
-          throw new Error("Liên kết payOS không hợp lệ.");
-        window.location.assign(url.href);
+        const url = payosCheckoutUrl(order.checkoutUrl);
+        if (!url) throw new Error("Liên kết payOS không hợp lệ.");
+        window.location.assign(url);
         return;
       }
     } catch (err) {
@@ -436,6 +449,8 @@ export function StudentPayments({
     if (
       fee?.provider === "payos" &&
       fee.status === "pending" &&
+      (!fee.qrCode ||
+        new URLSearchParams(window.location.search).has("status")) &&
       payosEnabled(data.mode) &&
       synced.current !== fee.orderCode
     ) {
@@ -489,7 +504,9 @@ export function StudentPayments({
               }
             />
           ) : !fee ? (
-            <Empty>Không tìm thấy lớp đã xác nhận trong tài khoản này.</Empty>
+            <Empty>
+              Chưa có học phí cho đăng ký này trong tài khoản của bạn.
+            </Empty>
           ) : (
             <>
               <div className="tuition-layout">
@@ -505,6 +522,7 @@ export function StudentPayments({
                       mode={data.mode}
                       submit={submit}
                       reload={reload}
+                      busy={busy}
                     />
                     {busy && <p role="status">Đang cập nhật giao dịch…</p>}
                   </fieldset>

@@ -4,7 +4,9 @@
 
 Chọn [Thanh toán học phí](https://vinh-english-center.onrender.com/hoc-vien?tab=payments) ở đầu trang. Đăng nhập bằng tài khoản đã đăng ký lớp. Nếu lớp vừa được duyệt, chọn **Làm mới học phí**. Chọn **Xem và thanh toán** để kiểm tra tên lớp và số tiền trước khi bấm **Thanh toán qua payOS**. Tài khoản Admin mở cùng liên kết sẽ đến mục quản lý học phí.
 
-Nếu bạn đăng ký khi chưa đăng nhập, cung cấp mã đăng ký cho trung tâm. Admin kiểm tra và liên kết đăng ký với đúng tài khoản học viên trong **Đăng ký & điểm → Tiếp nhận**. Chỉ đăng ký đã duyệt có khoản phải thu mới được tạo đơn. Lớp miễn phí và đăng ký cũ chưa có thông tin học phí không bị thu tự động.
+Khi bật payOS, trang **Đăng ký thành công** hiện mã QR của lớp có học phí ngay khi nhận đơn. Kiểm tra tên lớp và số tiền trước khi xác nhận trong ứng dụng ngân hàng. Nếu đã chuyển tiền, hãy bấm **Kiểm tra giao dịch** và chờ kết quả. Trạng thái thanh toán được cập nhật riêng với việc duyệt lớp.
+
+Khi đăng ký với tư cách khách, giữ trang thanh toán trên cùng trình duyệt. Cookie riêng cho từng đăng ký có hiệu lực một giờ và hết quyền khi liên kết tài khoản. Để xem lại sau đó, cung cấp mã đăng ký cho trung tâm. Admin xác minh và liên kết đúng tài khoản học viên trong **Đăng ký & điểm → Tiếp nhận**. Lớp miễn phí và đăng ký cũ chưa có thông tin học phí không bị thu tự động.
 
 ## Dùng thử trên website
 
@@ -66,9 +68,9 @@ Chế độ `manual` chỉ cần ba biến ngân hàng. Chế độ `payos` dùn
 
 ## Quy trình đối chiếu
 
-- Khi nhận đăng ký, máy chủ chốt học phí VND từ khóa học trong `tuition_bills`. Đơn đang chờ từ trước khi cập nhật được chốt lúc duyệt lần đầu. Lớp miễn phí không có nút thu tiền. Học viên chỉ được mở đơn cho đăng ký của mình đã được xác nhận. Quyền xem lịch và tài liệu vẫn phụ thuộc vào việc duyệt lớp.
+- Khi nhận đăng ký, máy chủ chốt học phí VND trong `tuition_bills`. Học viên có thể mở đơn payOS của chính mình khi lớp đang tuyển sinh. Đơn payOS đang chờ, cần đối soát hoặc đã trả sẽ giữ một chỗ. Chuyển khoản thủ công, lịch và tài liệu vẫn cần được duyệt lớp.
 - `payments` lưu các lần thực hiện theo đăng ký. Mỗi đăng ký chỉ có một giao dịch đang chờ, cần kiểm tra hoặc đã trả trong cùng môi trường. Mã giao dịch ngân hàng không được dùng lại để xác nhận đơn khác. Quyết định và người duyệt được ghi vào `audit_logs`.
-- QR mở trang payOS. Máy chủ dùng [SDK Node.js](https://payos.vn/docs/sdks/back-end/node/) xác thực chữ ký, đối chiếu mã đơn, liên kết, tiền tệ và số tiền. Trang quay về chỉ yêu cầu máy chủ kiểm tra lại. Nếu thông báo đến chậm, bấm **Kiểm tra giao dịch** hoặc **Kiểm tra với payOS**. Hệ thống cập nhật trạng thái từ [API thanh toán](https://payos.vn/docs/api/). Đơn đã hủy hoặc hết hạn được phép thử lại sau khi xác minh.
+- Máy chủ dùng [SDK Node.js](https://payos.vn/docs/sdks/back-end/node/) xác thực chữ ký và đối chiếu mã đơn, liên kết, tiền tệ và số tiền. Trang hiển thị trực tiếp mã do [API payOS](https://payos.vn/docs/api/) trả về và có liên kết dự phòng. Mỗi yêu cầu đặt hạn 30 phút. Khi có lượt xem danh mục, máy chủ kiểm tra tối đa 5 đơn chờ duyệt lớp đã đến hạn mỗi phút. Chỉ cho tạo đơn mới sau khi payOS xác nhận đơn cũ đã hủy, hết hạn hoặc thất bại.
 - Chuyển khoản trực tiếp luôn dùng đúng nội dung `VINH <mã đơn>`. Nút **Đã chuyển khoản** chỉ báo cho trung tâm. Admin phải xem sao kê, đối chiếu số tiền, nội dung và mã giao dịch thật trước khi xác nhận. Nếu chưa thấy tiền, kiểm tra lại với ngân hàng trước khi từ chối và hướng dẫn học viên.
 - Với khoản chuyển thiếu, thừa, nhiều giao dịch cho một đơn hoặc thông tin bất thường, không yêu cầu đóng thêm ngay. Kiểm tra trên payOS và sao kê, sau đó đồng bộ lại. Website hỗ trợ thanh toán toàn bộ học phí một lần. Hoàn tiền, trả góp và phát hành hóa đơn điện tử nằm ngoài chức năng này. Biên nhận là xác nhận nội bộ.
 

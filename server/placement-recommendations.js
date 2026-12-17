@@ -1,4 +1,4 @@
-import { classStatus } from "./domain.js";
+import { classStatus, occupiedEnrollment } from "./domain.js";
 import { ensureUpcomingClasses } from "./class-availability.js";
 export async function recommendClasses(db, language, levelCode) {
   await ensureUpcomingClasses(db);
@@ -11,7 +11,7 @@ export async function recommendClasses(db, language, levelCode) {
   const rows = await db
     .prepare(
       `SELECT cl.*,c.language,c.levelCode,c.name AS courseName,t.name AS teacherName,
-    (SELECT count(*) FROM enrollments e WHERE e.classId=cl.id AND e.status='confirmed') AS enrolled
+    (SELECT count(*) FROM enrollments e WHERE e.classId=cl.id AND ${occupiedEnrollment}) AS enrolled
     FROM classes cl JOIN courses c ON c.id=cl.courseId JOIN teachers t ON t.id=cl.teacherId
     WHERE c.language=? AND c.levelCode=? ORDER BY cl.startDate,cl.startTime,cl.id`,
     )

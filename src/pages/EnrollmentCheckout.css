@@ -1,0 +1,32 @@
+.enrollment-checkout.container {
+  max-width: 610px;
+  padding-block: clamp(20px, 4vw, 52px);
+}
+.enrollment-checkout .form-panel {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(18px, 4vw, 36px);
+  overflow-wrap: anywhere;
+}
+.enrollment-checkout :is(header, footer) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--green);
+}
+.enrollment-checkout footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.enrollment-checkout h1 {
+  font-size: clamp(20px, 4vw, 28px);
+  line-height: 1.35;
+  margin: 0;
+}
+.enrollment-checkout .form-panel > p {
+  margin: 0;
+  font-size: var(--text-label);
+}

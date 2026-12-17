@@ -17,18 +17,25 @@ function checkIdentity(p, data, id) {
   )
     throw unavailable();
 }
-async function bindLink(db, p, id, url) {
+async function bindLink(db, p, id, url, qrCode = null, qrExpiresAt = null) {
   if (p.linkId && p.linkId !== id) throw unavailable();
-  if (p.linkId) return p;
+  // A concurrent sync can find the link before create returns its signed QR.
+  // Status responses never carry a QR and must not clear one already saved.
+  if (p.linkId && (p.qrCode || !qrExpiresAt || p.status !== "pending"))
+    return p;
   await db
-    .prepare("UPDATE payments SET linkId=?,checkoutUrl=? WHERE id=?")
-    .run(id, url, p.id);
-  return { ...p, linkId: id, checkoutUrl: url };
+    .prepare(
+      "UPDATE payments SET linkId=?,checkoutUrl=?,qrCode=?,qrExpiresAt=? WHERE id=?",
+    )
+    .run(id, url, qrCode, qrExpiresAt, p.id);
+  return { ...p, linkId: id, checkoutUrl: url, qrCode, qrExpiresAt };
 }
 
-export async function checkout(db, config, p) {
+export async function checkout(db, config, p, returnPath) {
   const destination =
-    config.origin + "/hoc-vien?tab=payments&enrollment=" + p.enrollmentId;
+    config.origin +
+    (returnPath ?? "/hoc-vien?tab=payments&enrollment=" + p.enrollmentId);
+  const expiredAt = Math.floor(Date.now() / 1000) + 1800;
   let link;
   try {
     link = await config.payos.paymentRequests.create({
@@ -39,7 +46,7 @@ export async function checkout(db, config, p) {
       description: p.orderCode.toString(36).toUpperCase(),
       returnUrl: destination,
       cancelUrl: destination,
-      expiredAt: Math.floor(Date.now() / 1000) + 1800,
+      expiredAt,
     });
   } catch {
     // A timeout or double click can leave a live payOS link even though we
@@ -53,9 +60,28 @@ export async function checkout(db, config, p) {
     link.checkoutUrl !== "https://pay.payos.vn/web/" + link.paymentLinkId
   )
     throw unavailable();
+  // Only the SDK-verified create response supplies the bank QR. payOS can
+  // omit expiredAt, in which case use the exact deadline sent with this order.
+  const expiry = link.expiredAt ?? expiredAt;
+  const qrExpiresAt =
+    Number.isSafeInteger(expiry) && expiry > 0 && expiry <= 9_999_999_999
+      ? new Date(expiry * 1000).toISOString()
+      : null;
+  const hasQr =
+    qrExpiresAt &&
+    typeof link.qrCode === "string" &&
+    link.qrCode.trim().length > 0 &&
+    Buffer.byteLength(link.qrCode, "utf8") <= 2000;
   return db.transaction(async () => {
     const fresh = await currentOrder(db, p.orderCode);
-    return bindLink(db, fresh, link.paymentLinkId, link.checkoutUrl);
+    return bindLink(
+      db,
+      fresh,
+      link.paymentLinkId,
+      link.checkoutUrl,
+      hasQr ? link.qrCode : null,
+      qrExpiresAt,
+    );
   });
 }
 

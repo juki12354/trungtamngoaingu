@@ -76,7 +76,7 @@ export function Login() {
             {candidate
               ? "Đăng nhập hoặc tạo tài khoản để gửi CV và theo dõi bài kiểm tra tuyển dụng."
               : tuition
-                ? "Dùng tài khoản đã đăng ký lớp. Bạn có thể thanh toán sau khi trung tâm duyệt lớp và xác nhận học phí."
+                ? "Dùng tài khoản đã đăng ký lớp để xem mã QR, kiểm tra giao dịch và tải biên nhận."
                 : register
                   ? "Bắt đầu quản lý hành trình học của bạn."
                   : "Đăng nhập để tiếp tục hành trình học tập."}

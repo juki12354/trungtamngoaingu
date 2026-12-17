@@ -139,6 +139,10 @@ export function migrate(db) {
       CREATE TRIGGER IF NOT EXISTS unique_student_enrollment_insert BEFORE INSERT ON enrollments WHEN NEW.userId IS NOT NULL AND NEW.status!='cancelled' AND EXISTS(SELECT 1 FROM enrollments WHERE userId=NEW.userId AND classId=NEW.classId AND status!='cancelled') BEGIN SELECT RAISE(ABORT, 'UNIQUE constraint failed: enrollments.userId, enrollments.classId'); END;
       CREATE TRIGGER IF NOT EXISTS unique_student_enrollment_update BEFORE UPDATE OF userId,classId,status ON enrollments WHEN NEW.userId IS NOT NULL AND NEW.status!='cancelled' AND EXISTS(SELECT 1 FROM enrollments WHERE userId=NEW.userId AND classId=NEW.classId AND status!='cancelled' AND id!=NEW.id) BEGIN SELECT RAISE(ABORT, 'UNIQUE constraint failed: enrollments.userId, enrollments.classId'); END;
     `);
+    add("payments", "qrCode", "TEXT");
+    add("payments", "qrExpiresAt", "TEXT");
+    add("tuition_bills", "guestHash", "TEXT");
+    add("tuition_bills", "guestUntil", "TEXT");
     add("placement_attempts", "language", "TEXT NOT NULL DEFAULT 'en'");
     add("placement_attempts", "assessment", "TEXT NOT NULL DEFAULT 'legacy'");
     if (

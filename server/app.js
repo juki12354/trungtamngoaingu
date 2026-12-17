@@ -12,9 +12,12 @@ import * as validation from "./schemas.js";
 import {
   assertEnrolling,
   assertScheduleAsync as assertSchedule,
+  assertSeatAvailable,
   assertUniqueEnrollment,
   classStatus,
   formatSchedule,
+  occupiedEnrollment,
+  occupiedSeats,
 } from "./domain.js";
 import { mountPlacement } from "./placement.js";
 import { languages, languageCodes } from "../shared/languages.js";
@@ -25,6 +28,11 @@ import { mountRecruitment } from "./recruitment.js";
 import { recordContentUpdate } from "./content-relations.js";
 import { mountChat } from "./chat.js";
 import { mountPayments } from "./payments.js";
+import {
+  enableGuestCheckout,
+  mountEnrollmentCheckout,
+} from "./enrollment-checkout.js";
+import { reconcileExpiredCheckouts } from "./expired-checkouts.js";
 import { snapshotTuition, protectTuition } from "./tuition.js";
 import { paymentConfig } from "./payment-config.js";
 import { ensureUpcomingClasses } from "./class-availability.js";
@@ -201,7 +209,7 @@ export async function createApp({
     (
       await db
         .prepare(
-          "SELECT classes.*, (SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND e.status='confirmed') AS enrolled FROM classes ORDER BY startDate",
+          `SELECT classes.*, (SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND ${occupiedEnrollment}) AS enrolled FROM classes ORDER BY startDate`,
         )
         .all()
     ).map((row) => ({
@@ -217,9 +225,14 @@ export async function createApp({
     }
   });
   mountChat(app, { db }, chat);
+  mountEnrollmentCheckout(app, { db, config: payments, submitLimit });
   app.get("/api/catalog", async (_req, res) => {
+    reconcileExpiredCheckouts(db, payments).catch(() => {
+      console.warn("Chưa thể kiểm tra các đơn payOS hết hạn.");
+    });
     await ensureUpcomingClasses(db);
     res.json({
+      payosEnabled: Boolean(payments.payos),
       courses: (await all("courses")).reverse().map(({ material, ...c }) => c),
       teachers: (await all("teachers")).reverse(),
       classes: await classList(),
@@ -326,19 +339,11 @@ export async function createApp({
   app.post(
     "/api/enrollments",
     submitLimit,
-    mutation(db, async (req, _res) => {
+    mutation(db, async (req, res) => {
       const data = validation.enrollment.parse(req.body);
       const cls = await one("classes", data.classId);
       assertEnrolling(cls);
-      const count = (
-        await db
-          .prepare(
-            "SELECT count(*) AS n FROM enrollments WHERE classId=? AND status='confirmed'",
-          )
-          .get(cls.id)
-      ).n;
-      if (count >= cls.capacity)
-        throw fail(409, "Lớp đã đủ sĩ số. Vui lòng chọn lớp khác.");
+      await assertSeatAvailable(db, cls);
       if (req.user) data.email = req.user.email;
       await assertUniqueEnrollment(db, {
         ...data,
@@ -349,10 +354,20 @@ export async function createApp({
         userId: req.user?.id ?? null,
       });
       await snapshotTuition(db, id);
+      const showCheckout = Boolean(
+        payments.payos &&
+        (
+          await db
+            .prepare("SELECT amount FROM tuition_bills WHERE enrollmentId=?")
+            .get(id)
+        )?.amount > 0,
+      );
+      if (showCheckout && !req.user) await enableGuestCheckout(db, res, id);
       return {
         status: 201,
         body: {
           id,
+          showCheckout,
           message: "Đăng ký thành công! Trung tâm sẽ liên hệ để xác nhận.",
         },
       };
@@ -528,15 +543,8 @@ export async function createApp({
         );
       if (data.endDate < data.startDate)
         throw fail(400, "Ngày kết thúc phải sau ngày bắt đầu.");
-      const count = (
-        await db
-          .prepare(
-            "SELECT count(*) AS n FROM enrollments WHERE classId=? AND status='confirmed'",
-          )
-          .get(id ?? 0)
-      ).n;
-      if (data.capacity < count)
-        throw fail(409, "Sĩ số mới nhỏ hơn số học viên đã xác nhận.");
+      if (id && data.capacity < (await occupiedSeats(db, id)))
+        throw fail(409, "Sĩ số mới nhỏ hơn số chỗ đã xác nhận hoặc đang giữ.");
       const previous = id ? await one("classes", id) : null;
       if (
         previous &&
@@ -579,7 +587,10 @@ export async function createApp({
     }
     if (resource === "enrollments") {
       const existing = await one("enrollments", id);
-      if (existing.status === "confirmed" && data.status !== "confirmed")
+      if (
+        (existing.status === "confirmed" && data.status !== "confirmed") ||
+        (existing.status === "pending" && data.status === "cancelled")
+      )
         await protectTuition(db, "id", id);
       await assertUniqueEnrollment(
         db,
@@ -590,6 +601,7 @@ export async function createApp({
         id,
       );
       if (
+        data.userId !== existing.userId &&
         data.userId != null &&
         (await one("users", data.userId))?.role !== "student"
       )
@@ -600,20 +612,9 @@ export async function createApp({
           "Hãy dùng Tiếp nhận học viên để xác minh và liên kết tài khoản.",
         );
       if (data.status === "confirmed" && existing.status !== "confirmed") {
-        const cls = await one(
-          "classes",
-          (await one("enrollments", id)).classId,
-        );
+        const cls = await one("classes", existing.classId);
         assertEnrolling(cls);
-        const count = (
-          await db
-            .prepare(
-              "SELECT count(*) AS n FROM enrollments WHERE classId=? AND status='confirmed' AND id!=?",
-            )
-            .get(cls.id, Number(id))
-        ).n;
-        if (count >= cls.capacity)
-          throw fail(409, "Lớp đã đủ sĩ số. Không thể xác nhận thêm học viên.");
+        await assertSeatAvailable(db, cls, existing.id);
         if (existing.status === "pending")
           await snapshotTuition(db, existing.id);
       }

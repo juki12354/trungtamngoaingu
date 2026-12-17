@@ -262,6 +262,142 @@ test("payOS returns to the selected class and only a server-verified status gran
   expect(checks).toBe(2);
 });
 
+test("payOS shows the inline QR on mobile and a webhook updates it to a receipt without a redirect or sync", async ({
+  page,
+  request,
+}) => {
+  const { id } = await prepareTuition(page, request);
+  const initial = await paymentFor(page, id);
+  const checkoutUrl = "https://pay.payos.vn/web/qr-test-only";
+  const orderCode = 1234567890124;
+  const qrExpiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
+  let current = {
+    ...initial,
+    enrollmentStatus: "pending",
+    amount: 1000,
+    isDemo: false,
+  };
+  let starts = 0;
+  const unexpected = [];
+  await page.route(
+    /https:\/\/pay\.payos\.vn\/|\/api\/payments\/\d+\/sync$/,
+    (route) => {
+      unexpected.push(route.request().url());
+      return route.abort();
+    },
+  );
+  await page.route("**/api/payments", (route) => {
+    if (route.request().method() === "POST") {
+      starts++;
+      expect(route.request().postDataJSON()).toEqual({
+        enrollmentId: id,
+        provider: "payos",
+      });
+      current = {
+        ...current,
+        provider: "payos",
+        status: "pending",
+        canPay: false,
+        checkoutUrl,
+        orderCode,
+        qrCode: "000201-TEST-ONLY-NO-PAYMENT",
+        qrExpiresAt,
+      };
+      return route.fulfill({ json: current });
+    }
+    return route.fulfill({ json: { mode: "both", payments: [current] } });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const url = "/hoc-vien?tab=payments&enrollment=" + id;
+  await page.goto(url);
+  await expect(button(page, "Chuyển khoản ngân hàng")).toHaveCount(0);
+  await button(page, "Thanh toán qua payOS").click();
+  const qr = page.getByRole("img", {
+    name: "Mã QR payOS cho đơn " + orderCode,
+  });
+  await expect(qr).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await expect(page.locator(".payos-amount")).toHaveText(/1\.000\s*₫/);
+  await expect(page.locator(".payos-qr time")).toHaveAttribute(
+    "datetime",
+    qrExpiresAt,
+  );
+  await expect(
+    page.getByRole("link", { name: "Mở trang payOS" }),
+  ).toHaveAttribute("href", checkoutUrl);
+  await expectMobileFit(page);
+  await page.reload();
+  await expect(qr).toBeVisible();
+  current = {
+    ...current,
+    status: "paid",
+    paidAt: new Date().toISOString(),
+    reference: "WEBHOOK-TEST",
+    qrCode: null,
+    qrExpiresAt: null,
+    checkoutUrl: null,
+  };
+  await expect(button(page, "In biên nhận")).toBeVisible({ timeout: 12_000 });
+  await expectReceipt(page);
+  await expect(page.locator(".tuition-sheet")).toContainText("WEBHOOK-TEST");
+  await expect(page.locator(".tuition-sheet")).toContainText(
+    "Đăng ký lớp đang chờ duyệt",
+  );
+  await expect(qr).toHaveCount(0);
+  expect(starts).toBe(1);
+  expect(unexpected).toEqual([]);
+});
+
+test("an expired QR disappears and a manual check reconciles the same order before retry", async ({
+  page,
+  request,
+}) => {
+  const { id } = await prepareTuition(page, request);
+  const orderCode = 1234567890125;
+  await page.clock.install();
+  let current = {
+    ...(await paymentFor(page, id)),
+    provider: "payos",
+    status: "pending",
+    isDemo: false,
+    canPay: false,
+    orderCode,
+    checkoutUrl: "https://pay.payos.vn@invalid.example/web/qr-test-only",
+    qrCode: "000201-TEST-ONLY-NO-PAYMENT",
+    qrExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+  };
+  let checks = 0;
+  await page.route("**/api/payments", (route) => {
+    expect(route.request().method()).toBe("GET");
+    return route.fulfill({ json: { mode: "payos", payments: [current] } });
+  });
+  await page.route("**/api/payments/" + orderCode + "/sync", (route) => {
+    checks++;
+    current = {
+      ...current,
+      status: "cancelled",
+      canPay: true,
+      qrCode: null,
+      qrExpiresAt: null,
+      checkoutUrl: null,
+    };
+    return route.fulfill({ json: current });
+  });
+  await page.goto("/hoc-vien?tab=payments&enrollment=" + id);
+  const qr = page.getByRole("img", { name: /Mã QR payOS/ });
+  await expect(qr).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mở trang payOS" })).toHaveCount(
+    0,
+  );
+  await page.clock.fastForward(65_000);
+  await expect(page.getByText("Mã QR đã hết hạn")).toBeVisible();
+  await expect(qr).toHaveCount(0);
+  expect(checks).toBe(0);
+  await button(page, "Kiểm tra giao dịch").click();
+  await expect(button(page, "Thanh toán qua payOS")).toBeVisible();
+  expect(checks).toBe(1);
+});
+
 test("a student can cancel a simulated checkout, retry and reopen the paid receipt", async ({
   page,
   request,

@@ -148,6 +148,50 @@
 .tuition-actions .button + p {
   margin-top: 16px;
 }
+.payos-qr {
+  max-width: 420px;
+  margin-inline: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.payos-qr h3 {
+  margin: 0;
+  font-size: var(--text-panel);
+}
+.payos-qr .payos-amount {
+  display: block;
+  margin-top: 8px;
+  line-height: var(--leading-heading);
+  font-size: var(--text-subheading);
+  color: var(--green);
+}
+.payos-qr > svg {
+  display: block;
+  width: min(100%, 252px);
+  height: auto;
+  margin: 14px auto;
+  background-color: white;
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 5px 16px rgb(22 61 48 / 7%);
+}
+.payos-qr time {
+  color: var(--dark);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.payos-qr p {
+  margin: 8px 0 0;
+  font-size: var(--text-label);
+}
+.payos-qr .button {
+  gap: 8px;
+  padding: 12px;
+}
 .tuition-history {
   font-size: var(--text-label);
   padding-block: 16px;

@@ -65,6 +65,7 @@ test("payment config only enables explicitly configured channels and never demo 
 async function fixture(t) {
   const gateway = {
     requests: [],
+    createFields: { qrCode: "000201010212-TEST-ONLY" },
     status: "PENDING",
     invalid: false,
     timeout: false,
@@ -99,6 +100,7 @@ async function fixture(t) {
             currency: "VND",
             status: "PENDING",
             checkoutUrl: "https://pay.payos.vn/web/" + id,
+            ...gateway.createFields,
           }
         : {
             id,
@@ -124,18 +126,22 @@ async function fixture(t) {
   });
   const url = "http://127.0.0.1:" + server.address().port + "/api";
   let cookie;
-  const call = async (path, body, auth = true) => {
+  const call = async (path, body, auth = true, method) => {
     const response = await fetch(url + path, {
-      method: body ? "POST" : "GET",
+      method: method ?? (body ? "POST" : "GET"),
       headers: {
         "Content-Type": "application/json",
-        ...(cookie && auth ? { Cookie: cookie } : {}),
+        ...(auth && { Cookie: typeof auth === "string" ? auth : cookie }),
       },
       body: JSON.stringify(body),
     });
     if (path === "/auth/login")
       cookie = response.headers.get("set-cookie").split(";")[0];
-    return { status: response.status, body: await response.json() };
+    return {
+      status: response.status,
+      body: await response.json(),
+      cookie: response.headers.get("set-cookie"),
+    };
   };
   await call("/auth/login", {
     email: "hocvien@example.com",
@@ -160,6 +166,121 @@ async function fixture(t) {
   };
 }
 
+test("new registrations show payOS for the right browser, keep approval separate and reuse orders", async (t) => {
+  const { call, db, gateway, notify } = await fixture(t);
+  const { classes, courses, payosEnabled } = (await call("/catalog")).body;
+  assert.equal(payosEnabled, true);
+  const cls = classes.find(
+    (c) =>
+      c.effectiveStatus === "enrolling" &&
+      !c.enrolled &&
+      courses.some((co) => co.id === c.courseId && co.tuition > 0),
+  );
+  const form = {
+    name: "Học thử",
+    classId: cls.id,
+    phone: "0901234567",
+    email: "guest@example.com",
+  };
+  const guest = await call("/enrollments", form, false);
+  const student = await call("/enrollments", form);
+  for (const registration of [guest, student]) {
+    assert.equal(registration.status, 201);
+    assert.equal(registration.body.showCheckout, true);
+  }
+  const session = guest.cookie.split(";")[0];
+  assert.match(guest.cookie, /HttpOnly/);
+  const path = "/enrollments/" + guest.body.id + "/checkout";
+  const own = "/enrollments/" + student.body.id + "/checkout";
+  const start = { action: "start" };
+  const amount = courses.find((co) => co.id === cls.courseId).tuition;
+  await db.prepare("UPDATE courses SET tuition=1 WHERE id=?").run(cls.courseId);
+  for (const auth of [false, true, "vec_checkout=wrong"]) {
+    assert.equal((await call(path, undefined, auth)).status, 404);
+    assert.equal((await call(path, start, auth)).status, 404);
+  }
+  assert.equal((await call(own, start, session)).status, 404);
+  assert.equal((await call(own, { ...start, amount: 1 })).status, 400);
+  assert.equal(
+    (
+      await call("/payments", {
+        provider: "manual",
+        enrollmentId: student.body.id,
+      })
+    ).status,
+    404,
+  );
+  assert.equal(gateway.requests.length, 0);
+  const opened = await call(path, start, session);
+  assert.equal(opened.status, 200);
+  assert.equal(opened.body.amount, amount);
+  assert.equal(opened.body.qrCode, gateway.createFields.qrCode);
+  assert.equal(opened.body.enrollmentStatus, "pending");
+  assert.equal(opened.body.email, undefined);
+  assert.equal(
+    gateway.requests[0].returnUrl,
+    env.PAYMENT_PUBLIC_URL + "/dang-ky?checkout=" + guest.body.id,
+  );
+  assert.equal(
+    (await call(path, start, session)).body.orderCode,
+    opened.body.orderCode,
+  );
+  assert.equal(gateway.requests.length, 1);
+  const fee = (await call(own, start)).body;
+  assert.equal(fee.amount, amount);
+  assert.equal(fee.status, "pending");
+  assert.equal(fee.qrCode, gateway.createFields.qrCode);
+  const sync = { action: "sync", orderCode: fee.orderCode };
+  assert.equal((await call(path, sync, session)).status, 404);
+  assert.equal((await call(own, sync)).body.status, "pending");
+  assert.equal((await notify(envelope(gateway.notification))).status, 200);
+  const paid = (await call(own)).body;
+  assert.equal(paid.status, "paid");
+  assert.equal(paid.enrollmentStatus, "pending");
+  assert.equal(paid.canPay, false);
+  assert.equal(paid.qrCode, null);
+  assert.equal((await call(own, start)).status, 409);
+  const listed = (await call("/payments")).body.payments.find(
+    (p) => p.enrollmentId === student.body.id,
+  );
+  assert.equal(listed.status, "paid");
+  await db
+    .prepare(
+      "UPDATE tuition_bills SET guestUntil='2000-01-01' WHERE enrollmentId=?",
+    )
+    .run(guest.body.id);
+  assert.equal((await call(path, undefined, session)).status, 404);
+
+  await call("/auth/login", {
+    email: "admin@vinhenglish.vn",
+    password: "Admin@123456",
+  });
+  assert.equal((await call(own, start)).status, 404);
+  const adminRegistration = (await call("/enrollments", form)).body;
+  const adminFee = await call(
+    "/enrollments/" + adminRegistration.id + "/checkout",
+    start,
+  );
+  assert.equal(adminFee.body.qrCode, gateway.createFields.qrCode);
+  assert.equal(
+    (
+      await call(
+        "/admin/enrollments/" + student.body.id,
+        { status: "confirmed" },
+        true,
+        "PATCH",
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await call("/admin/payments")).body.payments.find(
+      (p) => p.enrollmentId === student.body.id,
+    ).status,
+    "paid",
+  );
+});
+
 test("payOS checkout uses frozen amount, ignores forged browser status, checks signed data and applies repeated callbacks once", async (t) => {
   const { gateway, db, id, call, current, start, notify } = await fixture(t);
   const bill = await current();
@@ -171,6 +292,11 @@ test("payOS checkout uses frozen amount, ignores forged browser status, checks s
   const created = await start();
   assert.equal(created.status, 200);
   const { orderCode } = created.body;
+  assert.equal(created.body.qrCode, gateway.createFields.qrCode);
+  assert.equal(
+    created.body.qrExpiresAt,
+    new Date(gateway.requests[0].expiredAt * 1000).toISOString(),
+  );
   const { amount, description, returnUrl, cancelUrl, signature } =
     gateway.requests[0];
   assert.equal(amount, bill.amount);
@@ -219,7 +345,10 @@ test("payOS checkout uses frozen amount, ignores forged browser status, checks s
     "pending",
   );
   assert.equal((await notify(envelope({ ...event, amount: 100 }))).status, 200);
-  assert.equal((await current()).status, "review");
+  const review = await current();
+  assert.equal(review.status, "review");
+  assert.equal(review.qrCode, null);
+  assert.equal(review.qrExpiresAt, null);
   const results = await Promise.all([notify(good), notify(good)]);
   assert.deepEqual(
     results.map((r) => r.status),
@@ -229,6 +358,9 @@ test("payOS checkout uses frozen amount, ignores forged browser status, checks s
   assert.equal(receipt.status, "paid");
   assert.equal(receipt.reference, event.reference);
   assert.equal(receipt.checkoutUrl, null);
+  assert.equal(receipt.qrCode, null);
+  assert.equal(receipt.qrExpiresAt, null);
+  assert.equal(receipt.history[0].qrCode, null);
   assert.equal(receipt.history.length, 1);
   assert.equal(
     (
@@ -252,6 +384,8 @@ test("signed status recovers a lost checkout response, expiry and a missed webho
   gateway.timeout = true;
   const first = await start();
   assert.equal(first.status, 200);
+  assert.equal(first.body.qrCode, null);
+  assert.equal(first.body.qrExpiresAt, null);
   assert.equal(
     first.body.checkoutUrl,
     "https://pay.payos.vn/web/" + gateway.notification.paymentLinkId,
@@ -271,4 +405,59 @@ test("signed status recovers a lost checkout response, expiry and a missed webho
   gateway.invalid = false;
   assert.equal((await sync(second.body.orderCode)).body.status, "paid");
   assert.equal((await current()).history.length, 2);
+});
+
+test("signed payOS QR survives refresh and sync until its actual expiry without changing order state", async (t) => {
+  const { gateway, db, call, current, start } = await fixture(t);
+  const deadline = Math.floor(Date.now() / 1000) + 600;
+  gateway.createFields.expiredAt = deadline;
+  const { body } = await start();
+  const { orderCode, checkoutUrl } = body;
+  const synced = await call("/payments/" + orderCode + "/sync", {});
+  for (const order of [
+    body,
+    synced.body,
+    await current(),
+    (await start()).body,
+  ]) {
+    assert.equal(order.qrCode, gateway.createFields.qrCode);
+    assert.equal(order.qrExpiresAt, new Date(deadline * 1000).toISOString());
+    assert.equal(order.checkoutUrl, checkoutUrl);
+  }
+  assert.equal(gateway.requests.length, 1);
+  const past = new Date(Date.now() - 1000).toISOString();
+  await db
+    .prepare("UPDATE payments SET qrExpiresAt=? WHERE orderCode=?")
+    .run(past, orderCode);
+  const expired = await current();
+  assert.equal(expired.status, "pending");
+  assert.equal(expired.qrCode, null);
+  assert.equal(expired.qrExpiresAt, past);
+  assert.equal(expired.history[0].qrCode, null);
+  gateway.status = "EXPIRED";
+  assert.equal(
+    (await call("/payments/" + orderCode + "/sync", {})).body.status,
+    "cancelled",
+  );
+});
+
+test("checkout falls back to payOS without publishing an unverified or unusable QR", async (t) => {
+  const { gateway, call, current, start } = await fixture(t);
+  gateway.invalid = true;
+  assert.equal((await start()).status, 502);
+  assert.equal((await current()).qrCode, null);
+  gateway.invalid = false;
+  for (const fields of [{}, { qrCode: " " }, { qrCode: "あ".repeat(700) }]) {
+    gateway.createFields = fields;
+    const { body } = await start();
+    assert.equal(
+      body.checkoutUrl,
+      "https://pay.payos.vn/web/" + gateway.notification.paymentLinkId,
+    );
+    assert.equal(body.qrCode, null);
+    assert.equal((await current()).qrCode, null);
+    gateway.status = "EXPIRED";
+    await call("/payments/" + body.orderCode + "/sync", {});
+    gateway.status = "PENDING";
+  }
 });

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   useApp,
+  useLoad,
   PageHeading,
   SectionHeading,
   CourseCard,
@@ -134,9 +135,25 @@ export function Courses() {
     </>
   );
 }
+function MyCoursePayments({ classes }) {
+  const { data } = useLoad("/student");
+  return data?.enrollments.map((row) => {
+    const cls = classes.find((item) => item.id === row.classId);
+    if (!cls || row.status === "cancelled") return null;
+    return (
+      <Link
+        key={row.id}
+        className="button full outline"
+        to={"/dang-ky?checkout=" + row.id}
+      >
+        Học phí và mã QR · {cls.name}
+      </Link>
+    );
+  });
+}
 export function CourseDetail() {
   const { id } = useParams();
-  const { catalog, demo } = useApp();
+  const { catalog, demo, user } = useApp();
   const c = catalog.courses.find((v) => v.id === Number(id));
   if (!c) return <PageHeading title="Không tìm thấy khóa học" />;
   const classes = catalog.classes.filter((v) => v.courseId === c.id);
@@ -205,6 +222,9 @@ export function CourseDetail() {
               <dd>{c.levelCode || c.level}</dd>
             </div>
           </dl>
+          {user && catalog.payosEnabled && c.tuition > 0 && (
+            <MyCoursePayments key={user.id} classes={classes} />
+          )}
           <Link className="button full" to={`/dang-ky?course=${c.id}`}>
             Đăng ký khóa học
             <ArrowRight size={18} />
@@ -217,8 +237,9 @@ export function CourseDetail() {
           </Link>
           <p className="muted small-text">
             {demo && "Học phí và chương trình là dữ liệu minh họa cho đồ án. "}
-            Bạn chưa cần thanh toán khi đăng ký. Khi trung tâm duyệt lớp, hãy
-            vào mục Học phí trong cổng học viên để xem cách thanh toán.
+            {catalog.payosEnabled && c.tuition > 0
+              ? "Mã QR payOS hiện ngay khi đăng ký thành công. Bạn chỉ trả tiền khi xác nhận chuyển khoản trong ứng dụng ngân hàng. Trung tâm vẫn duyệt lớp riêng."
+              : "Khi trung tâm duyệt lớp, hãy vào mục Học phí trong cổng học viên để xem thông tin."}
           </p>
         </aside>
       </section>

@@ -23,6 +23,27 @@ export function assertEnrolling(cls) {
       "Lớp không còn tuyển sinh. Vui lòng chọn lớp đang mở đăng ký.",
     );
 }
+// Count each enrollment once. A real payOS order holds a seat until verified
+// cancellation, even before approval and while the payment is under review.
+export const occupiedEnrollment = `(e.status='confirmed' OR (
+  e.status='pending' AND EXISTS (
+    SELECT 1 FROM payments p WHERE p.enrollmentId=e.id
+      AND p.provider='payos' AND p.isDemo=0 AND p.status!='cancelled'
+  )
+))`;
+export async function occupiedSeats(db, classId, excludeId = 0) {
+  const { n } = await db
+    .prepare(
+      `SELECT count(*) AS n FROM enrollments e
+       WHERE e.classId=? AND e.id!=? AND ${occupiedEnrollment}`,
+    )
+    .get(Number(classId), Number(excludeId));
+  return n;
+}
+export async function assertSeatAvailable(db, cls, excludeId = 0) {
+  if ((await occupiedSeats(db, cls.id, excludeId)) >= cls.capacity)
+    throw fail(409, "Lớp đã đủ sĩ số. Vui lòng chọn lớp khác.");
+}
 export function formatSchedule(cls) {
   const days = [...cls.weekdays]
     .sort((a, b) => a - b)

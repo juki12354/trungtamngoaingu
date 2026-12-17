@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { rateLimit } from "express-rate-limit";
-import { classStatus, fail, today } from "./domain.js";
+import { classStatus, fail, occupiedEnrollment, today } from "./domain.js";
 import { campuses } from "./campuses.js";
 import { languages } from "../shared/languages.js";
 import { proficiencyFor } from "../shared/proficiency.js";
@@ -41,7 +41,7 @@ async function publicContext(db, message, history) {
       .all(),
     db
       .prepare(
-        "SELECT id,courseId,teacherId,name,startDate,endDate,weekdays,startTime,endTime,schedule,campus,capacity,status,(SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND e.status='confirmed') AS enrolled FROM classes ORDER BY startDate,id",
+        `SELECT id,courseId,teacherId,name,startDate,endDate,weekdays,startTime,endTime,schedule,campus,capacity,status,(SELECT count(*) FROM enrollments e WHERE e.classId=classes.id AND ${occupiedEnrollment}) AS enrolled FROM classes ORDER BY startDate,id`,
       )
       .all(),
     db

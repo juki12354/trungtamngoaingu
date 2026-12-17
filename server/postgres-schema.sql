@@ -65,6 +65,10 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_current_payment ON payments("enrollmentId","isDemo") WHERE status!='cancelled';
 CREATE INDEX IF NOT EXISTS enrollment_history ON payments("enrollmentId",id);
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS "qrCode" TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS "qrExpiresAt" TEXT;
+ALTER TABLE tuition_bills ADD COLUMN IF NOT EXISTS "guestHash" TEXT;
+ALTER TABLE tuition_bills ADD COLUMN IF NOT EXISTS "guestUntil" TEXT;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS language TEXT NOT NULL DEFAULT 'en';
 ALTER TABLE teachers ADD COLUMN IF NOT EXISTS languages TEXT NOT NULL DEFAULT '["en"]';
 ALTER TABLE questions ADD COLUMN IF NOT EXISTS language TEXT NOT NULL DEFAULT 'en';
