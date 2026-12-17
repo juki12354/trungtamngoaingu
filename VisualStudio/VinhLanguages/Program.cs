@@ -23,6 +23,7 @@ if (render)
     builder.Configuration["AllowedHosts"] = hostname + ";localhost;127.0.0.1";
     builder.Configuration["PayOS:PublicUrl"] = "https://" + hostname;
     var port = builder.Configuration.GetValue("PORT", 10000);
+    builder.Configuration["HTTP_PORTS"] = "";
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
 if (builder.Environment.IsDevelopment())
@@ -30,6 +31,15 @@ if (builder.Environment.IsDevelopment())
 var postgres = builder.Configuration.GetConnectionString("Postgres");
 var usePostgres = !string.IsNullOrWhiteSpace(postgres);
 if (render && !usePostgres) throw new InvalidOperationException("Render cần PostgreSQL.");
+if (render)
+{
+    // Neon uses verified TLS and SCRAM. Avoid an unused Kerberos probe in the Linux image.
+    postgres = new Npgsql.NpgsqlConnectionStringBuilder(postgres!)
+    {
+        SslMode = Npgsql.SslMode.VerifyFull,
+        GssEncryptionMode = Npgsql.GssEncryptionMode.Disable
+    }.ConnectionString;
+}
 var connection = usePostgres ? postgres! : builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Thiếu chuỗi kết nối cơ sở dữ liệu.");
 builder.Services.AddDbContext<CenterContext>(o =>

@@ -2,6 +2,20 @@
 
 Bản thực hành ASP.NET Core MVC dùng C#, Razor, Entity Framework Core và SQL Server. Mở **VinhLanguages.sln** bằng Visual Studio Community 2026. Các ví dụ Web Forms và MVC 5 cho bài 1 nằm riêng trong **Bai01/SoSanh.sln**.
 
+## Sử dụng trên Render
+
+- [Website trực tuyến](https://vinh-languages-mvc.onrender.com/) · [Đăng ký tài khoản](https://vinh-languages-mvc.onrender.com/dang-ky-tai-khoan) · [Quản trị](https://vinh-languages-mvc.onrender.com/dang-nhap?ReturnUrl=%2FAdmin).
+- Học viên có thể kiểm tra trình độ, chọn lớp và xem học phí trước khi đăng ký. Chỉ xác nhận trong ứng dụng ngân hàng khi muốn chuyển tiền thật. Để thử bằng tiền mô phỏng, dùng hồ sơ **VinhLanguages-Demo** trên máy.
+- Dịch vụ Docker dùng thư mục gốc `VisualStudio/VinhLanguages`, kiểm tra tại `/api/health`. [Render Free](https://render.com/docs/free) có thể tạm nghỉ sau 15 phút không có người truy cập. Khi dịch vụ khởi động lại, tiến trình đối soát tiếp tục kiểm tra đơn payOS đang chờ. Webhook của website React vẫn được giữ nguyên.
+- Trên máy, Visual Studio dùng SQL Server. Trên Render, tài khoản, đăng ký, ảnh tải lên, CV, khóa bảo vệ cookie và đơn học phí thuộc schema PostgreSQL `vinh_mvc` trong Neon. Bản này không đồng bộ tài khoản và đơn với React hoặc máy cá nhân. Không sao chép thư mục dữ liệu, mật khẩu hay khóa dịch vụ vào Git.
+
+### Cấu hình khi dựng dịch vụ mới
+
+1. Tạo schema PostgreSQL riêng `vinh_mvc` và cấp quyền USAGE, CREATE trong schema cho tài khoản ứng dụng. Bật xác minh TLS. Chuỗi kết nối dùng định dạng Npgsql. Đặt `ConnectionStrings__Postgres`, `ADMIN_EMAIL` và `ADMIN_PASSWORD` qua môi trường riêng tư khi chạy `dotnet run --no-launch-profile --project VinhLanguages -- --setup-only` lần đầu. Giữ mật khẩu trong kho bảo mật của quản trị viên rồi gỡ hai biến Admin.
+2. Dùng Dockerfile của dự án và [Render Secret Files](https://render.com/docs/configure-environment-variables) để cung cấp `/etc/secrets/vinh-mvc.json`. Tệp cấu hình ASP.NET Core gồm các mục `ConnectionStrings:Postgres`, `DataProtectionCertificate` (PFX có khóa riêng, mã hóa Base64), `Gemini:ApiKey`, `Gemini:Model`, `PayOS:Mode`, `PayOS:ClientId`, `PayOS:ApiKey` và `PayOS:ChecksumKey`. Giữ nguyên chứng chỉ qua các lần triển khai để giải mã được cookie. Đặt chế độ `payos` chỉ khi cần thu tiền thật. Tên miền trả về lấy từ Render.
+3. Quá trình khởi động chỉ nạp dữ liệu mẫu vào schema trống trong một giao dịch. Nếu thay đổi SQL Server mẫu, chạy `python tests/postgres_seed.py` và kiểm tra với `python tests/postgres_seed.py --check`. Thay đổi schema đã có dữ liệu cần kịch bản nâng cấp riêng. Không xóa schema để triển khai lại.
+4. GitHub Actions kiểm tra bản phát hành Linux với PostgreSQL tạm và thanh toán mô phỏng. Sau khi triển khai, xác nhận trang chủ, đăng nhập và lớp còn chỗ. Khi cần quay lại bản cũ, chọn bản triển khai thành công trước đó của dịch vụ MVC trong Render và giữ nguyên dữ liệu Neon.
+
 ## Chạy dự án chính
 
 1. Máy cần Visual Studio với workload **ASP.NET and web development**, SDK .NET 10 và SQL Server hỗ trợ Windows Authentication. Trên máy hiện tại, dịch vụ **SQL Server (SQLEXPRESS01)** đang phục vụ cơ sở dữ liệu **VinhLanguages_Practice**.

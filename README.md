@@ -1,5 +1,13 @@
 # Vinh Language Center — Trung tâm 16 ngôn ngữ
 
+## Website Visual Studio
+
+**[Mở Vinh Languages trên Render](https://vinh-languages-mvc.onrender.com/)** · [Đăng ký tài khoản](https://vinh-languages-mvc.onrender.com/dang-ky-tai-khoan) · [Xem lớp học](https://vinh-languages-mvc.onrender.com/lich-khai-giang) · [Cổng quản trị](https://vinh-languages-mvc.onrender.com/dang-nhap?ReturnUrl=%2FAdmin)
+
+Bản giao diện mới chạy ASP.NET Core MVC và PostgreSQL. Lần mở đầu sau khi máy chủ nghỉ có thể mất khoảng một phút. Người dùng mới tạo tài khoản riêng cho bản này. **QR payOS trên website là thanh toán thật.** Xem [mã nguồn và hướng dẫn Visual Studio](VisualStudio/README.md).
+
+## Bản React
+
 Đồ án chạy thực tế bằng **React + Vite**, giao diện tiếng Việt, có **Express API**, **SQLite khi chạy local** và **PostgreSQL khi dùng hosting**. Dữ liệu đăng ký, tài khoản, điểm và thay đổi của Admin được lưu trong database.
 
 Bản cập nhật ngày 31/10/2026 hỗ trợ **Anh, Trung, Hàn, Nhật, Pháp, Đức, Ý, Tây Ban Nha, Bồ Đào Nha, Nga, Ả Rập, Hindi, Thái, Indonesia, Việt và Thổ Nhĩ Kỳ**. Có **99 khóa học, 24 giáo viên**, lộ trình theo HSK/TOPIK/JLPT/A1–C2 và **288 câu kiểm tra năng lực** theo từ vựng, ngữ pháp, đọc hiểu. Database local đủ ca tiếng Anh có **302 lớp**. Kết quả gợi ý đúng ngôn ngữ, cấp độ và lớp còn chỗ. Xem [cấp độ và cách xếp lớp](docs/COMPETENCY.md).
