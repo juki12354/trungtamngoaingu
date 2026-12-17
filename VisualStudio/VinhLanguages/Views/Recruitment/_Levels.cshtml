@@ -1,0 +1,29 @@
+@model RecruitmentSelect
+@{
+    var selected = Model.Languages.FirstOrDefault(l => l.Id == Model.CategoryId) ?? Model.Languages.FirstOrDefault();
+}
+<div class="row g-3" data-recruitment-levels>
+    <div class="col-md-7">
+        <label for="cv-language" class="form-label">Ngôn ngữ giảng dạy</label>
+        <select class="form-select" id="cv-language" name="CategoryId" required>
+            @foreach (var language in Model.Languages)
+            {
+                <option value="@language.Id" selected="@(language.Id == selected?.Id)">@language.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-5">
+        <label for="cv-level" class="form-label">Cấp độ theo CV</label>
+        <select class="form-select" id="cv-level" name="Level" required>
+            @foreach (var language in Model.Languages)
+            {
+                <optgroup label="@language.Name" data-language="@language.Id">
+                    @foreach (var level in language.Levels)
+                    {
+                        <option value="@level" selected="@(language.Id == selected?.Id && Model.Level == level)">@level</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </div>
+</div>

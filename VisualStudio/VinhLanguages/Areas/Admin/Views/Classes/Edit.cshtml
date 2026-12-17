@@ -1,0 +1,18 @@
+@model SchoolClass
+@{ ViewData["Title"]=Model.Id==0?"Thêm lớp học":"Cập nhật lớp"; }
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Edit" method="post" class="admin-block row g-3 mx-0 mt-3">
+    <input type="hidden" asp-for="Id"/>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label class="col-md-6">Mã lớp<input class="form-control" asp-for="Name" required /></label>
+    <label class="col-md-6">Sĩ số tối đa<input type="number" class="form-control" asp-for="Capacity" min="1" max="500" required /></label>
+    <label class="col-md-6">Khóa học<select class="form-select" asp-for="CourseId" asp-items="ViewBag.Courses" required></select></label>
+    <label class="col-md-6">Giáo viên<select class="form-select" asp-for="TeacherId" asp-items="ViewBag.Teachers" required></select></label>
+    <label class="col-md-6">Ngày bắt đầu<input type="date" class="form-control" asp-for="StartDate" required /></label>
+    <label class="col-md-6">Ngày kết thúc<input type="date" class="form-control" asp-for="EndDate" required /></label>
+    <label class="col-md-6">Cơ sở<input class="form-control" asp-for="Campus" required /></label>
+    <label class="col-md-6">Phòng<input class="form-control" asp-for="Room" required /></label>
+    <label>Lịch học<input class="form-control" asp-for="Schedule" required placeholder="Thứ 2, Thứ 4 · 18:30 – 20:30" /></label>
+    <label><input asp-for="IsActive"/> Mở đăng ký lớp</label>
+    <div><button type="submit" class="btn btn-primary">Lưu lớp học</button> <a class="btn btn-light" asp-action="Index">Quay lại</a></div>
+</form>

@@ -1,0 +1,30 @@
+@using VinhLanguages.Utilities
+@model IReadOnlyList<Course>
+@if (Model.Count == 0)
+{
+    <p class="vl-no-match" role="status">Chưa có khóa học phù hợp. <a class="vl-more" href="/khoa-hoc">Xem tất cả khóa học</a></p>
+}
+else
+{
+    <div class="vl-grid">
+        @foreach (var c in Model)
+        {
+            <a class="vl-card vl-course-tile" href="@Function.CourseLink(c)">
+                <img class="vl-img" src="@(string.IsNullOrEmpty(c.Image) ? "/images/basics.jpg" : c.Image)" alt="" loading="lazy" />
+                <div class="vl-card-body">
+                    <span class="vl-tag">@c.Category?.Name</span>
+                    <h3>@c.Name</h3>
+                    <p class="vl-course-meta">
+                        <span>@c.Level</span>
+                        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" /></svg>@c.Lessons buổi</span>
+                        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2" /></svg>@c.Duration tuần</span>
+                    </p>
+                    <div class="vl-card-foot">
+                        <strong>@Function.Money(c.Tuition)</strong>
+                        <span class="vl-more">Chi tiết <span aria-hidden="true">↗</span></span>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+}

@@ -1,0 +1,75 @@
+@model RecruitmentList
+@{ ViewData["Title"] = "Tuyển dụng giáo viên"; }
+<div class="recruitment">
+    <h1>Tuyển dụng giáo viên</h1>
+    <form method="get" class="rc-card mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="rc-language" class="form-label">Ngôn ngữ</label>
+                <select class="form-select" name="categoryId" id="rc-language">
+                    <option value="">Tất cả ngôn ngữ</option>
+                    @foreach (var language in Model.Languages)
+                    {
+                        <option value="@language.Id" selected="@(language.Id == Model.CategoryId)">@language.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="rc-status" class="form-label">Trạng thái</label>
+                <select class="form-select" name="status" id="rc-status">
+                    <option value="">Tất cả trạng thái</option>
+                    @foreach (var label in TeacherApplication.Labels)
+                    {
+                        <option value="@label.Key" selected="@(label.Key == Model.Status)">@label.Value</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-center gap-3 flex-wrap">
+                <button type="submit" class="btn btn-primary">Lọc hồ sơ</button>
+                <a href="/Admin/Recruitment">Bỏ lọc</a>
+            </div>
+        </div>
+    </form>
+    <section class="rc-card">
+        <h2 class="h5">@Model.Total hồ sơ ứng tuyển</h2>
+        @if (Model.Rows.Count == 0)
+        {
+            <p>Chưa có hồ sơ phù hợp.</p>
+            <a href="/ung-tuyen">Xem trang tuyển dụng</a>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Ứng viên</th><th>Chuyên môn</th><th>Ngày gửi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Rows)
+                    {
+                        <tr>
+                            <td><strong>#@item.Id · @item.Name</strong><br />@item.Email</td>
+                            <td>@item.Category?.Name · @item.Level<br />@item.Experience năm kinh nghiệm</td>
+                            <td>@item.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</td>
+                            <td><span class="rc-state" data-status="@item.Status">@TeacherApplication.Labels[item.Status]</span></td>
+                            <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Xem hồ sơ</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.Pages > 1)
+            {
+                <nav class="d-flex gap-3 align-items-center">
+                    @if (Model.Page > 1)
+                    {
+                        <a asp-action="Index" asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)">Trang trước</a>
+                    }
+                    <span>Trang @Model.Page/@Model.Pages</span>
+                    @if (Model.Page < Model.Pages)
+                    {
+                        <a asp-action="Index" asp-route-categoryId="@Model.CategoryId" asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)">Trang sau</a>
+                    }
+                </nav>
+            }
+        }
+    </section>
+</div>

@@ -11,11 +11,16 @@ export default [
       "test-results/**",
       "playwright-report/**",
       "docs/presentation/**",
+      "VisualStudio/VinhLanguages/wwwroot/lib/**",
+      "VisualStudio/**/bin/**",
+      "VisualStudio/**/obj/**",
+      "VisualStudio/**/wwwroot/admin/summernote/**",
+      "VisualStudio/Bai01/**",
     ],
   },
   js.configs.recommended,
   {
-    files: ["**/*.{js,mjs,jsx}"],
+    files: ["**/*.{js,mjs,jsx}", "VisualStudio/tests/*.cjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

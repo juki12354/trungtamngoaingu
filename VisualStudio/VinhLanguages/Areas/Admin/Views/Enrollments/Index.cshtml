@@ -1,0 +1,101 @@
+@model IReadOnlyList<VinhLanguages.Models.Enrollment>
+@{
+    ViewData["Title"] = "Quản lý đăng ký";
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    string? selected = ViewBag.Status;
+}
+<h1 class="h3 mb-4">Đăng ký lớp học <span class="badge text-bg-light">@Model.Count</span></h1>
+@if (TempData["EnrollmentNotice"] is string message)
+{
+    <p role="status" class="alert alert-info">@message</p>
+}
+<form asp-action="Index" method="get" class="row gy-2 gx-2 mb-4">
+    <div class="col-lg">
+        <input type="search" name="q" class="form-control" value="@ViewBag.Search" placeholder="Tên học viên, email, điện thoại hoặc mã lớp" aria-label="Tìm đăng ký" />
+    </div>
+    <div class="col-lg-3">
+        <select aria-label="Trạng thái" class="form-select" name="status">
+            <option value="">Tất cả trạng thái</option>
+            <option value="Pending" selected="@(selected == "Pending")">Chờ duyệt</option>
+            <option value="Confirmed" selected="@(selected == "Confirmed")">Đã duyệt</option>
+            <option value="Cancelled" selected="@(selected == "Cancelled")">Đã từ chối</option>
+        </select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-success">Lọc đăng ký</button></div>
+    <div class="col-auto"><a asp-action="Index" class="btn btn-outline-secondary">Xóa bộ lọc</a></div>
+</form>
+@if (Model.Count == 0)
+{
+    <p class="alert alert-light">Chưa có đăng ký phù hợp.</p>
+}
+else
+{
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Mã</th><th>Học viên</th><th>Khóa học và lớp</th><th>Học phí</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    var cls = row.Class!;
+                    <tr>
+                        <td>#@row.Id<br /><small class="text-secondary">@row.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</small></td>
+                        <td>
+                            <strong>@row.FullName</strong>
+                            <div class="text-break">@row.Email</div>
+                            <div>@row.Phone</div>
+                            <small>@(row.AccountId.HasValue ? $"Tài khoản #{row.AccountId}" : "Khách")</small>
+                            @if (row.Birthday.HasValue || !string.IsNullOrEmpty(row.Note))
+                            {
+                                <details class="small text-break">
+                                    <summary>Thông tin thêm</summary>
+                                    @if (row.Birthday.HasValue) { <p>Ngày sinh @row.Birthday.Value.ToString("dd/MM/yyyy")</p> }
+                                    @row.Note
+                                </details>
+                            }
+                            @if (!row.AccountId.HasValue && row.Status != "Cancelled")
+                            {
+                                <details class="small mt-1">
+                                    <summary>Liên kết tài khoản</summary>
+                                    <form method="post" asp-action="LinkStudent" asp-route-id="@row.Id" class="my-2">
+                                        <label><input type="checkbox" name="verified" value="true" required /> Tôi đã xác minh người đăng ký sở hữu tài khoản cùng email.</label>
+                                        <button type="submit" class="btn btn-sm btn-outline-success mt-2">Liên kết học viên</button>
+                                    </form>
+                                </details>
+                            }
+                        </td>
+                        <td>
+                            <strong>@(cls.Course!.Name)</strong><br />@cls.Name · @cls.Campus<br />
+                            <small>@cls.Schedule · @cls.StartDate.ToString("dd/MM/yyyy")</small>
+                        </td>
+                        <td class="text-nowrap">@row.Tuition.ToString("N0", vi) ₫
+                            @foreach (var payment in row.Payments)
+                            {
+                                <br/><a class="small" href="/Admin/Payments?enrollmentId=@row.Id">@(payment.IsDemo ? "Mô phỏng" : "payOS") · @payment.Label</a>
+                            }
+                        </td>
+                        <td>
+                            @if (row.Status == "Pending")
+                            {
+                                <span class="badge text-bg-warning mb-2">Chờ duyệt</span>
+                                <form asp-action="Decide" asp-route-id="@row.Id" method="post" class="d-flex gap-2 flex-wrap">
+                                    <button type="submit" class="btn btn-sm btn-success text-nowrap" name="decision" value="Confirmed">Duyệt lớp</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap" name="decision" value="Cancelled">Từ chối</button>
+                                </form>
+                            }
+                            else if (row.Status == "Confirmed")
+                            {
+                                <span class="badge text-bg-success">Đã duyệt</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Đã từ chối</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

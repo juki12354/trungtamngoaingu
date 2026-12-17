@@ -1,0 +1,151 @@
+@model VinhLanguages.Controllers.CheckoutPage
+@{
+    ViewData["Title"] = "Thanh toán học phí";
+    var row = Model.Enrollment;
+    var cls = row.Class!;
+    var bill = Model.Bill;
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var validMs = bill == null ? 0L : Math.Max(0L, (long)(bill.ExpiresAt - DateTime.UtcNow).TotalMilliseconds);
+    bool expired = bill != null && validMs == 0;
+    bool live = Model.Enabled && !Model.Demo;
+}
+<div class="vl-account lx-page lx-checkout">
+<partial name="~/Views/Enrollment/_Icons.cshtml" />
+<div class="container lx-container">
+    @if (TempData["EnrollmentNotice"] is string notice)
+    {
+        <p class="alert alert-success" role="status">@notice</p>
+    }
+    @if (TempData["PaymentNotice"] is string issue)
+    {
+        <p class="alert alert-info" role="status">@issue</p>
+    }
+    <header class="lx-heading">
+        <p class="lx-kicker">Mã đăng ký #@row.Id</p>
+        <h1>Học phí của bạn</h1>
+    </header>
+    <div class="lx-checkout-grid">
+        <section class="lx-order">
+            <div class="lx-receipt">
+                <div class="lx-receipt-body">
+                    <p class="lx-eyebrow">@cls.Name</p>
+                    <h2>@cls.Course!.Name</h2>
+                    <ul class="lx-facts">
+                        <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-clock"/></svg>@cls.Schedule</li>
+                        <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-calendar"/></svg>Khai giảng @cls.StartDate.ToString("dd/MM/yyyy")</li>
+                        <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-pin"/></svg>@cls.Campus · Phòng @cls.Room</li>
+                    </ul>
+                    <div class="lx-total">Học phí <strong>@row.Tuition.ToString("N0", vi) ₫</strong></div>
+                </div>
+            </div>
+            @if (row.Status == "Pending")
+            {
+                <p><strong>Chờ duyệt lớp.</strong> Lịch học sẽ hiện khi trung tâm xác nhận đăng ký, kể cả khi bạn đã nộp học phí.</p>
+            }
+            else if (row.Status == "Confirmed") { <p>Trung tâm đã duyệt lớp.</p> }
+            @if (row.AccountId == null)
+            {
+                <p>Khách có thể mở lại trang này trên cùng trình duyệt trong 60 phút. Để theo dõi lâu dài, hãy <a href="/dang-ky-tai-khoan">tạo tài khoản</a> với email đăng ký và <a href="/lien-he">yêu cầu liên kết hồ sơ</a>.</p>
+            }
+            else if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-outline-primary" href="/Admin/Payments?enrollmentId=@row.Id">Quản lý học phí</a>
+            }
+            else { <a class="btn btn-outline-primary" href="/hoc-vien#hoc-phi">Xem lịch học và học phí</a> }
+        </section>
+        <section class="vl-panel lx-panel lx-bill text-center">
+            <p class="lx-channel"><svg class="lx-icon" aria-hidden="true"><use href="#lx-card"/></svg>
+                @(Model.Demo ? "Mô phỏng payOS" : live ? "payOS · Thanh toán thật" : "Học phí")</p>
+            @if (row.Status == "Cancelled") { <h2>Đăng ký đã bị từ chối</h2> }
+            else if (row.Tuition <= 0) { <h2>Miễn học phí</h2> }
+            else if (bill?.Status == "Paid")
+            {
+                <svg class="lx-icon lx-success" aria-hidden="true"><use href="#lx-check"/></svg>
+                <h2 class="text-success">@bill.Label</h2>
+                <p>Đơn #@bill.OrderCode · @bill.Amount.ToString("N0", vi) ₫</p>
+                <p>@(bill.PaidAt?.AddHours(7).ToString("HH:mm dd/MM/yyyy"))</p>
+                @if (bill.IsDemo) { <p class="alert alert-warning mb-0">Kết quả mô phỏng. Trung tâm chưa thu tiền thật.</p> }
+                else { <p>Mã giao dịch <strong class="text-break">@bill.Reference</strong></p> }
+            }
+            else if (!Model.Enabled) { <p>Chưa bật thanh toán trực tuyến. <a href="/lien-he">Liên hệ trung tâm</a> để được hỗ trợ.</p> }
+            else if (bill == null || (expired && bill.IsDemo))
+            {
+                <h2>@(expired ? "Mã thử đã hết hạn" : "Chưa có mã thanh toán")</h2>
+                @if (live)
+                {
+                    <p class="small">Nếu bạn đã chuyển tiền, hãy giữ biên lai và <a href="/lien-he">liên hệ trung tâm</a> trước khi tạo mã mới.</p>
+                }
+                <form method="post" asp-action="Create" asp-route-id="@row.Id">
+                    <button class="btn btn-primary">Tạo mã QR @(Model.Demo ? "mô phỏng" : "payOS")</button>
+                </form>
+            }
+            else if (bill.Status == "Review")
+            {
+                <h2>Cần đối soát</h2>
+                <p>Vui lòng giữ biên lai và <a href="/lien-he">liên hệ trung tâm</a> với mã đơn #@bill.OrderCode. Đừng chuyển thêm tiền.</p>
+            }
+            else
+            {
+                <h2 data-payment-title>@(expired ? "Mã QR đã hết hạn" : "Thanh toán học phí")</h2>
+                <div class="small text-secondary">Đơn #@bill.OrderCode</div>
+                @if (!expired)
+                {
+                    <div data-pay-now hidden="@(!bill.IsDemo)">
+                        @if (bill.IsDemo)
+                        {
+                            <p class="alert alert-warning mt-3 mb-0">QR mô phỏng chỉ chứa mã đơn. Không chuyển tiền thật.</p>
+                        }
+                        else
+                        {
+                            <p class="alert alert-warning mt-3 mb-0">
+                                <strong>Bạn sẽ chuyển tiền thật.</strong>
+                                Hãy kiểm tra người nhận, số tiền <strong>@bill.Amount.ToString("N0", vi) ₫</strong> và giữ nguyên nội dung chuyển khoản.
+                            </p>
+                        }
+                        @if (Model.Image != null)
+                        {
+                            <img width="280" class="img-fluid lx-qr" src="@Model.Image" alt="@(bill.IsDemo ? "QR mô phỏng" : "QR chuyển khoản payOS")" />
+                        }
+                        else if (!bill.IsDemo && bill.CheckoutUrl != null)
+                        {
+                            <p class="mt-3">Mở trang payOS để xem mã QR của đơn này.</p>
+                        }
+                        @if (Model.Image != null || bill.CheckoutUrl != null)
+                        {
+                            <p class="small">Có hiệu lực đến @bill.ExpiresAt.AddHours(7).ToString("HH:mm dd/MM/yyyy") (giờ Việt Nam)</p>
+                        }
+                        @if (!bill.IsDemo && bill.CheckoutUrl != null)
+                        {
+                            <a class="btn btn-primary text-white" href="@bill.CheckoutUrl" target="_blank" rel="noopener noreferrer">Mở trang payOS</a>
+                        }
+                    </div>
+                }
+                @if (bill.IsDemo)
+                {
+                    <form method="post" asp-action="Simulate" asp-route-id="@row.Id" class="d-flex justify-content-center gap-2 flex-wrap">
+                        <input type="hidden" name="orderCode" value="@bill.OrderCode" />
+                        <button class="btn btn-primary" name="decision" value="success">Mô phỏng thanh toán thành công</button>
+                        <button class="btn btn-outline-secondary" name="decision" value="cancel">Hủy đơn thử</button>
+                    </form>
+                }
+                else
+                {
+                    <noscript><p>Hãy bật JavaScript để xem mã thanh toán còn hiệu lực.</p></noscript>
+                    @if (bill.PaymentLinkId == null)
+                    {
+                        <p class="mt-3">Chưa nhận được mã từ payOS.</p>
+                        <form method="post" asp-action="Create" asp-route-id="@row.Id"><button class="btn btn-primary">Thử lại cùng mã đơn</button></form>
+                    }
+                    <p class="small mt-3" role="status" data-payment-status>@(expired ? "Kiểm tra trạng thái giao dịch trước khi tạo mã mới." : "Trang tự kiểm tra mỗi 15 giây.")</p>
+                    <form method="post" asp-action="Check" asp-route-id="@row.Id" class="my-3" data-check-payos
+                          data-order-code="@bill.OrderCode" data-valid-ms="@validMs" data-link="@(bill.PaymentLinkId != null ? "true" : "false")">
+                        <button class="btn btn-outline-primary">Kiểm tra thanh toán</button>
+                    </form>
+                    <p class="small mb-0">Nếu đã chuyển tiền, hãy giữ biên lai và tránh thanh toán lần nữa.</p>
+                }
+            }
+        </section>
+    </div>
+</div>
+</div>
+@section Scripts { <script src="~/js/tuition.js" asp-append-version="true"></script> }

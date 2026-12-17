@@ -1,0 +1,80 @@
+@model List<Teacher>
+@{
+    ViewData["Title"] = "Giáo viên";
+}
+<div class="vl-discover">
+    <section class="container vl-section">
+        <header class="vl-discover-head">
+            <div>
+                <span class="vl-tag">Đội ngũ Vinh Languages</span>
+                <h1>Giáo viên đồng hành cùng bạn</h1>
+                <p>Tìm hiểu chuyên môn, kinh nghiệm và cách giảng dạy của từng giáo viên.</p>
+            </div>
+            <a class="vl-btn vl-outline" href="/ung-tuyen">Ứng tuyển giáo viên <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="vl-teacher-tools" hidden>
+            <label>
+                <span class="visually-hidden">Tìm theo tên, ngôn ngữ hoặc chứng chỉ</span>
+                <input type="search" class="form-control" placeholder="Tìm theo tên, ngôn ngữ hoặc chứng chỉ" maxlength="100" id="find-teacher" />
+            </label>
+            <span role="status" id="teacher-count">@Model.Count giáo viên</span>
+        </div>
+        <div class="vl-grid vl-teachers">
+            @foreach (var teacher in Model)
+            {
+                <article class="vl-tutor">
+                    <header>
+                        @if (string.IsNullOrWhiteSpace(teacher.Image) || teacher.Image.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var initials = string.Concat(teacher.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(word => word[0]));
+                            <span class="vl-tutor-initials" aria-hidden="true">@initials</span>
+                        }
+                        else
+                        {
+                            <img src="@teacher.Image" alt="" width="84" height="84" loading="lazy" />
+                        }
+                        <div>
+                            <h2>@teacher.Name</h2>
+                            <small>@teacher.Experience năm kinh nghiệm</small>
+                        </div>
+                    </header>
+                    <p>@teacher.Degree</p>
+                    <details>
+                        <summary>Giới thiệu và thành tích</summary>
+                        <p>@teacher.Bio</p>
+                        <ul>
+                            @foreach (var line in teacher.Achievements.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                <li>@line</li>
+                            }
+                        </ul>
+                    </details>
+                </article>
+            }
+        </div>
+        <p id="teacher-empty" class="vl-no-match" hidden="@(Model.Count > 0)">Chưa tìm thấy giáo viên. Hãy thử tên khác hoặc <a class="vl-more" href="/lien-he">liên hệ trung tâm</a>.</p>
+    </section>
+</div>
+@section Scripts {
+<script>
+    (() => {
+        const input = document.getElementById('find-teacher');
+        const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd').replace(/\s+/g, ' ');
+        const records = Array.from(document.querySelectorAll('.vl-tutor'), card => ({ card, terms: normalize(card.textContent) }));
+        if (!records.length) return;
+        document.querySelector('.vl-teacher-tools').hidden = false;
+        function filter() {
+            const query = normalize(input.value.trim());
+            let matches = 0;
+            for (const {card, terms} of records) {
+                card.hidden = !terms.includes(query);
+                if (!card.hidden) matches++;
+            }
+            document.getElementById('teacher-count').textContent = matches + ' giáo viên';
+            document.getElementById('teacher-empty').hidden = matches > 0;
+        }
+        input.addEventListener('input', filter);
+        filter();
+    })();
+</script>
+}

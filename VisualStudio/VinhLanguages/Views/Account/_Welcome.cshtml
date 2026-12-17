@@ -1,0 +1,30 @@
+@model string
+@{
+    var create = Model == "register";
+    var label = Model switch {
+        "admin" => "Cổng quản trị", "candidate" => "Ứng tuyển giáo viên",
+        "register" => "Thành viên mới", "tuition" => "Học phí của tôi", _ => "Cổng học viên"
+    };
+    var blurb = Model switch {
+        "admin" => "Theo dõi đăng ký lớp, đối soát học phí và xử lý hồ sơ ứng tuyển của trung tâm.",
+        "candidate" => "Gửi CV, làm bài kiểm tra chuyên môn và theo dõi kết quả ứng tuyển của bạn.",
+        "register" => "Chọn lớp phù hợp, lưu kết quả kiểm tra và theo dõi lịch học của bạn tại một nơi.",
+        "tuition" => "Dùng tài khoản đã đăng ký lớp để mở mã QR và kiểm tra trạng thái thanh toán.",
+        _ => "Xem lịch học, quản lý các lớp đã đăng ký và theo dõi kết quả kiểm tra của bạn."
+    };
+}
+<section class="access-intro">
+    <div class="access-label"><span></span>@label</div>
+    <h1>
+        @if (create) { <text>Bắt đầu hành trình<br/> <em>của bạn.</em></text> }
+        else { <text>Rất vui được<br/> gặp lại <em>bạn.</em></text> }
+    </h1>
+    <p>@blurb</p>
+    <div class="access-photo">
+        <img src="@(create ? "/images/adults.jpg" : "/images/hero.jpg")" alt="Nhóm học viên cùng trao đổi trong giờ học" fetchpriority="high" />
+        <span class="speech-note" aria-hidden="true" lang="en">@(create ? "Let’s go!" : "Hello!") <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Sparkles"></use></svg></span>
+        <svg class="access-loop" viewBox="0 0 109 74" aria-hidden="true">
+            <path d="M3 61C27 74 56 66 60 43C62 27 40 24 38 39C35 60 84 67 97 8M80 19L98 5L104 24"/>
+        </svg>
+    </div>
+</section>

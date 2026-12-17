@@ -1,0 +1,24 @@
+@model VinhLanguages.Models.Course
+@{ ViewData["Title"] = "Xóa khóa học"; }
+<div class="editor-heading"><h1>Xóa khóa học</h1></div>
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="editor-panel editor-form">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <img class="editor-thumb" src="@Model.Image" alt="" />
+        <h2>@Model.Name</h2>
+    </div>
+    @if (ViewBag.InUse)
+    {
+        <p class="alert alert-warning">Khóa học đã có dữ liệu liên quan. Bạn có thể tắt hiển thị trong trang chỉnh sửa để giữ lại lịch sử.</p>
+    }
+    else
+    {
+        <p>Bạn muốn xóa khóa học này? Các tệp ảnh vẫn còn trong thư viện.</p>
+    }
+    <div class="editor-buttons">
+        @if (ViewBag.InUse)
+        { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Chỉnh sửa</a> }
+        else
+        { <button type="submit" class="btn btn-danger">Xác nhận xóa</button> }
+        <a asp-route="AdminCourseList" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>

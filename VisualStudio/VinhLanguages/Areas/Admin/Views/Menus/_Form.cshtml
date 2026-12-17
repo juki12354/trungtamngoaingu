@@ -1,0 +1,26 @@
+@model VinhLanguages.Models.Menu
+<div class="editor-heading"><div><h1>@ViewData["Title"]</h1><p>Các mục có thứ tự nhỏ hơn sẽ xuất hiện trước.</p></div></div>
+<form method="post" asp-action="@(Model.Id == 0 ? "Create" : "Edit")" asp-route-id="@(Model.Id == 0 ? null : Model.Id.ToString())" class="editor-panel editor-form">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Title">Tên mục</label>
+    <input asp-for="Title" required maxlength="100" class="form-control" placeholder="Lịch khai giảng" />
+    <label asp-for="Url">Đường dẫn</label>
+    <input asp-for="Url" required maxlength="300" class="form-control" placeholder="/lich-khai-giang" />
+    <div class="row">
+        <div class="col-md-8">
+            <label asp-for="ParentId">Mục cha</label>
+            <select asp-for="ParentId" asp-items="ViewBag.Parents" class="form-select">
+                <option value="">Mục chính</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="SortOrder">Thứ tự</label>
+            <input asp-for="SortOrder" class="form-control" min="0" max="99999" required />
+        </div>
+    </div>
+    <label class="d-flex gap-2"><input asp-for="IsActive" class="form-check-input" /> Hiển thị trên website</label>
+    <div class="editor-buttons">
+        <button class="btn btn-success" type="submit">Lưu menu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>

@@ -1,0 +1,104 @@
+@inject VinhLanguages.Services.TuitionService Tuition
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var admin = User.IsInRole("Admin");
+    var authPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Account";
+    var portal = admin ? "/Admin" : "/hoc-vien";
+    var payments = admin ? "/Admin/Payments" : "/hoc-phi";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b493b" />
+    <title>@ViewData["Title"] · Vinh Languages</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/be-vietnam-1.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chatbot.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/recruitment.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/enrollment.css" asp-append-version="true" />
+    @if (authPage) { <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" /> }
+    @await RenderSectionAsync("Styles", required:false)
+</head>
+<body class="vl-public @(authPage ? "is-auth" : "")">
+<a href="#main" class="visually-hidden-focusable">Đến nội dung chính</a>
+<header class="vl-header">
+    <div class="top-strip">
+        <div class="container">
+            <span class="vl-motto"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Globe2"></use></svg> Một ngôn ngữ mới. Ngàn cơ hội mới.</span>
+            <div class="vl-utility">
+                <a class="vl-wallet" href="@payments"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Wallet"></use></svg> @(admin ? "Quản lý học phí" : "Thanh toán học phí")</a>
+                <a href="/ung-tuyen"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#BriefcaseBusiness"></use></svg> Tuyển giáo viên</a>
+                <a href="tel:02383888899" class="vl-phone"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Phone"></use></svg> 0238 3 888 899</a>
+                <a href="/lien-he" class="vl-location"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#MapPin"></use></svg> Hệ thống cơ sở</a>
+            </div>
+        </div>
+    </div>
+    <nav aria-label="Menu chính" class="navbar navbar-expand-xl site-nav">
+        <div class="container">
+            <partial name="_Brand" />
+            <a class="vl-mobile-action" href="@(signedIn ? portal : "/dang-ky")">@(signedIn ? (admin ? "Quản trị" : "Lớp của tôi") : "Đăng ký học") <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowUpRight"></use></svg></a>
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-label="Mở hoặc đóng menu" aria-expanded="false"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Menu"></use></svg><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#X"></use></svg></button>
+            <div class="collapse navbar-collapse" id="main-nav">
+                <div class="navbar-nav mx-auto">@await Component.InvokeAsync("MenuTop")</div>
+                <div class="vl-nav-actions">
+                @if (signedIn)
+                {
+                    <a href="@portal" class="vl-nav-cta"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#UserRound"></use></svg> @(admin ? "Quản trị" : "Lớp của tôi")</a>
+                    <form action="/dang-xuat" method="post">@Html.AntiForgeryToken()<button class="plain-link" type="submit"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#LogOut"></use></svg> Đăng xuất</button></form>
+                }
+                else
+                {
+                    <a class="plain-link" href="/dang-nhap"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#UserRound"></use></svg> Đăng nhập</a>
+                    <a class="vl-nav-cta" href="/dang-ky">Đăng ký học <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowUpRight"></use></svg></a>
+                }
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+<main id="main">@RenderBody()</main>
+<footer class="site-footer">
+    <div class="container">
+        <div class="vl-footer-grid">
+            <div class="vl-footer-brand">
+                <partial name="_Brand" />
+                <p>Trung tâm ngoại ngữ tại TP. Vinh, Nghệ An.</p>
+                <a href="tel:02383888899"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Phone"></use></svg> 0238 3 888 899</a>
+            </div>
+            <div><h2>Khám phá</h2><a href="/gioi-thieu">Về trung tâm</a><a href="/khoa-hoc">Chương trình học</a><a href="/giao-vien">Đội ngũ giáo viên</a><a href="/ung-tuyen">Tuyển dụng</a></div>
+            <div><h2>Học viên</h2><a href="/kiem-tra">Kiểm tra trình độ</a><a href="/lich-khai-giang">Lịch khai giảng</a><a href="/hoc-vien">Lớp của tôi</a><a href="@payments">Học phí</a></div>
+            <div class="vl-footer-address"><h2>Cơ sở tại Vinh</h2><a href="/lien-he"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#MapPin"></use></svg> 28 Lê Lợi</a><a href="/lien-he"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#MapPin"></use></svg> 86 Nguyễn Văn Cừ</a><a href="/lien-he"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Clock3"></use></svg> 08:00 – 21:00 hằng ngày</a></div>
+        </div>
+        <div class="vl-footer-bottom">
+            <span>© @DateTime.Today.Year Vinh Languages</span>
+            @if (Tuition.Live)
+            {
+                <span>Thanh toán qua payOS sẽ chuyển tiền thật.</span>
+            }
+            else if (Tuition.Demo)
+            {
+                <span>Website thực hành · Thanh toán mô phỏng.</span>
+            }
+            else
+            {
+                <span>Đang tắt thanh toán trực tuyến.</span>
+            }
+            @if (!signedIn || admin) { <a href="/Admin"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ShieldCheck"></use></svg> Cổng quản trị</a> }
+        </div>
+    </div>
+</footer>
+<partial name="_Chatbot" />
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/chatbot.js" asp-append-version="true"></script>
+@if (authPage) { <script src="~/js/auth.js" asp-append-version="true" defer></script> }
+@await RenderSectionAsync("Scripts", required:false)
+</body>
+</html>

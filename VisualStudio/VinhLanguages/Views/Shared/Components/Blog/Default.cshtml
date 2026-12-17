@@ -1,0 +1,23 @@
+@using VinhLanguages.Utilities
+@model IReadOnlyList<Blog>
+@if (Model.Count == 0)
+{
+    <p role="status">Chưa có bài viết phù hợp. <a class="vl-more" href="/tin-tuc">Xem tất cả bài viết</a></p>
+}
+else
+{
+    <div class="vl-grid">
+        @foreach (var item in Model)
+        {
+            <a class="vl-card" href="@Function.BlogLink(item)">
+                <img class="vl-img" src="@item.Image" alt="" loading="lazy" />
+                <div class="vl-card-body">
+                    <span class="vl-tag">@item.Category · @item.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</span>
+                    <h3>@item.Title</h3>
+                    <p>@item.Summary</p>
+                    <span class="vl-more mt-auto">Đọc tiếp <span aria-hidden="true">↗</span></span>
+                </div>
+            </a>
+        }
+    </div>
+}

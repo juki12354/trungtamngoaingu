@@ -1,0 +1,73 @@
+@model IReadOnlyList<VinhLanguages.Models.Course>
+@{
+    ViewData["Title"] = "Quản lý khóa học";
+    int current = ViewBag.Page, pages = ViewBag.Pages;
+}
+<div class="editor-heading">
+    <div><h1>Quản lý khóa học</h1><p>@ViewBag.Total khóa học · Trang @current / @pages</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="FileManager" asp-action="Index" class="btn btn-outline-success">Thư viện ảnh</a>
+        <a asp-action="Create" class="btn btn-success">+ Thêm khóa học</a>
+    </div>
+</div>
+@if (TempData["EditorNotice"] is string notice) { <p class="alert alert-success" role="status">@notice</p> }
+<form method="get" asp-route="AdminCourseList" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="search" name="q" aria-label="Tên khóa học" placeholder="Tìm tên khóa học" value="@ViewBag.Query" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <select name="categoryId" aria-label="Ngôn ngữ" class="form-select">
+            <option value="">Tất cả ngôn ngữ</option>
+            @foreach (var category in (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Categories)
+            {
+                <option value="@category.Value" selected="@category.Selected">@category.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-success" type="submit">Lọc</button>
+        <a asp-route="AdminCourseList" class="btn btn-outline-secondary">Bỏ lọc</a>
+    </div>
+</form>
+<div class="editor-panel table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Khóa học</th><th>Giáo viên</th><th>Học phí</th><th>Hiển thị</th><th class="text-end">Thao tác</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-3">
+                        <img class="editor-thumb" src="@item.Image" alt="" loading="lazy" />
+                        <div>
+                            <strong>@item.Name</strong>
+                            <div class="small text-secondary">@item.Category?.Name · @item.Level · @item.Lessons buổi</div>
+                        </div>
+                    </div>
+                </td>
+                <td>@item.Teacher?.Name</td>
+                <td class="text-nowrap">@item.Tuition.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) ₫</td>
+                <td>
+                    <span class="badge @(item.IsActive ? "text-bg-success" : "text-bg-secondary")">@(item.IsActive ? "Đang hiện" : "Đã ẩn")</span>
+                    @if (item.IsFeatured) { <span class="badge text-bg-warning">Nổi bật</span> }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success">Sửa</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5">Không có khóa học phù hợp.</td></tr> }
+        </tbody>
+    </table>
+</div>
+@if (pages > 1)
+{
+    <div role="navigation" aria-label="Phân trang khóa học" class="editor-buttons">
+        @for (int i = 1; i <= pages; i++)
+        {
+            <a asp-route="AdminCourseList" asp-route-page="@i" asp-route-q="@ViewBag.Query" asp-route-categoryId="@ViewBag.CategoryId"
+               class="btn btn-sm @(i == current ? "btn-success" : "btn-outline-success")" aria-current="@(i == current ? "page" : "false")">@i</a>
+        }
+    </div>
+}

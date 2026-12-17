@@ -1,0 +1,230 @@
+@model VinhLanguages.ViewModels.EnrollmentInput
+@inject VinhLanguages.Services.TuitionService Tuition
+@{
+    ViewData["Title"] = "Đăng ký lớp học";
+    var groups = Model.Classes.GroupBy(c => new { c.CourseId, c.CourseName, c.Language, c.Image }).ToList();
+    var languages = groups.Select(g => g.Key.Language).Distinct().OrderBy(v => v);
+    var selected = Model.Classes.FirstOrDefault(c => c.Id == Model.ClassId);
+    var returnUrl = Url.Action("Index", "Enrollment", new { classId = selected?.Id });
+}
+<div class="vl-account lx-page">
+    <partial name="_Icons" />
+    <div class="container lx-container">
+        <header class="lx-heading">
+            <p class="lx-kicker">Tuyển sinh</p>
+            <h1>Đăng ký lớp học</h1>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <p>Bạn có thể đăng ký với tư cách khách hoặc
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" id="enroll-login">đăng nhập</a>
+                    để theo dõi học phí và lịch học trong tài khoản.</p>
+            }
+        </header>
+        @if (TempData["EnrollmentNotice"] is string notice)
+        {
+            <div role="status" class="alert alert-success mb-4">
+                <strong>@notice</strong>
+                <p class="mb-0 mt-2">Để xem lịch trên website, hãy tạo tài khoản với đúng email đã đăng ký và nhờ trung tâm liên kết hồ sơ.</p>
+            </div>
+        }
+        @if (Model.Classes.Count == 0)
+        {
+            <div class="vl-panel lx-panel">
+                <h2>Hiện chưa có lớp đang tuyển sinh.</h2>
+                <a href="/lien-he">Liên hệ để nhận thông báo khai giảng</a>
+            </div>
+        }
+        else
+        {
+            <form class="lx-register" asp-action="Index" method="post" id="enroll-form">
+                <section class="vl-panel lx-panel lx-choice" aria-labelledby="lx-classes-title">
+                    <h2 id="lx-classes-title"><span class="lx-step" aria-hidden="true">1</span> Chọn khóa học và ca học</h2>
+                    <div asp-validation-summary="ModelOnly" role="alert"></div>
+                    <div id="course-filter" class="lx-grid lx-filters" hidden>
+                        <div>
+                            <label for="language-choice">Ngôn ngữ</label>
+                            <select id="language-choice" class="form-select">
+                                <option value="">Tất cả ngôn ngữ</option>
+                                @foreach (var language in languages)
+                                {
+                                    <option value="@language" selected="@(language == selected?.Language)">@language</option>
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label for="course-choice">Khóa học</label>
+                            <select id="course-choice" class="form-select">
+                                <option value="">Tất cả khóa học</option>
+                                @foreach (var group in groups)
+                                {
+                                    <option value="@group.Key.CourseId" data-language="@group.Key.Language" data-image="@group.Key.Image"
+                                            selected="@(group.Key.CourseId == selected?.CourseId)">@group.Key.CourseName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <label asp-for="ClassId">Lớp học và cơ sở</label>
+                    <select asp-for="ClassId" class="form-select" required aria-describedby="class-error">
+                        <option value="">Chọn lớp và ca học</option>
+                        @foreach (var group in groups)
+                        {
+                            <optgroup label="@group.Key.CourseName" data-course="@group.Key.CourseId" data-language="@group.Key.Language">
+                                @foreach (var c in group)
+                                {
+                                    <option value="@c.Id" data-schedule="@c.Schedule" data-start="@c.Start.ToString("dd/MM/yyyy")"
+                                            data-place="@c.Campus · Phòng @c.Room" data-teacher="@c.Teacher"
+                                            data-price="@c.Tuition" data-class="@c.ClassName" data-left="@c.SeatsLeft">
+                                        @c.ClassName · @c.Schedule · @c.Campus · @c.Start.ToString("dd/MM/yyyy") · Còn @c.SeatsLeft chỗ
+                                    </option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <span asp-validation-for="ClassId" id="class-error"></span>
+                    <p class="lx-hint"><a href="/lich-khai-giang">Xem lịch khai giảng</a> để so sánh các ca học.</p>
+                </section>
+                <aside class="lx-aside" aria-label="Thông tin lớp học">
+                    <div class="lx-receipt" aria-live="polite" aria-atomic="true">
+                        <img class="lx-cover" src="@(selected?.Image ?? "/images/adults.jpg")" alt="" id="class-cover" />
+                        <div class="lx-receipt-body" id="class-guide">
+                            <p class="lx-eyebrow">Trước khi đăng ký</p>
+                            <h2 id="class-guide-title">Bạn muốn học lớp nào?</h2>
+                            <p id="class-guide-copy">Chọn ngôn ngữ, khóa học và ca học để xem lịch, giáo viên và học phí tại đây.</p>
+                            <a class="lx-test-link" href="/kiem-tra">Kiểm tra trình độ <svg class="lx-icon" aria-hidden="true"><use href="#lx-arrow"/></svg></a>
+                        </div>
+                        <div class="lx-receipt-body" id="class-summary" hidden>
+                            <div class="lx-eyebrow"><span id="class-summary-code"></span><span class="lx-spots" id="class-summary-left"></span></div>
+                            <h2 id="class-summary-name"></h2>
+                            <ul class="lx-facts">
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-clock"/></svg><span id="class-summary-schedule"></span></li>
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-calendar"/></svg><span id="class-summary-start"></span></li>
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-pin"/></svg><span id="class-summary-place"></span></li>
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-person"/></svg><span id="class-summary-teacher"></span></li>
+                            </ul>
+                            <div class="lx-total">Học phí <strong id="class-summary-fee"></strong></div>
+                        </div>
+                    </div>
+                    <p class="lx-hint">Trung tâm sẽ kiểm tra sĩ số trước khi duyệt đăng ký. <a href="/lien-he">Liên hệ tư vấn</a></p>
+                </aside>
+                <section class="vl-panel lx-panel lx-contact" aria-labelledby="lx-contact-title">
+                    <h2 id="lx-contact-title"><span class="lx-step" aria-hidden="true">2</span> Thông tin học viên</h2>
+                    <div class="lx-grid">
+                        <div>
+                            <label asp-for="FullName"></label>
+                            <input asp-for="FullName" autocomplete="name" placeholder="Nhập họ và tên" class="form-control" required aria-describedby="name-error" />
+                            <span asp-validation-for="FullName" id="name-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Birthday">Ngày sinh <span>(tùy chọn)</span></label>
+                            <input asp-for="Birthday" max="@DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd")" autocomplete="bday" class="form-control" aria-describedby="birthday-error" />
+                            <span asp-validation-for="Birthday" id="birthday-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Phone"></label>
+                            <input asp-for="Phone" type="tel" autocomplete="tel" placeholder="Ví dụ 0912345678" class="form-control" required aria-describedby="phone-error" />
+                            <span asp-validation-for="Phone" id="phone-error"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="Email nhận thông báo" required readonly="@(User.Identity?.IsAuthenticated == true)" aria-describedby="email-error" />
+                            <span asp-validation-for="Email" id="email-error"></span>
+                        </div>
+                    </div>
+                    <label asp-for="Note">Ghi chú <span>(tùy chọn)</span></label>
+                    <textarea asp-for="Note" rows="2" class="form-control" placeholder="Mục tiêu học tập hoặc yêu cầu hỗ trợ" aria-describedby="note-error"></textarea>
+                    <span asp-validation-for="Note" id="note-error"></span>
+                    @if (Tuition.Live)
+                    {
+                        <div class="alert alert-warning lx-payment-note mt-3 mb-0" id="live-tuition-notice" role="note">
+                            <strong>Thanh toán thật qua payOS.</strong>
+                            Gửi đăng ký chỉ tạo mã QR cho lớp có học phí. Tiền sẽ được chuyển khi bạn xác nhận trong ứng dụng ngân hàng.
+                        </div>
+                    }
+                    else if (Tuition.Demo)
+                    {
+                        <p class="lx-hint">Chế độ mô phỏng. Mã QR dùng để thực hành, không chuyển tiền thật.</p>
+                    }
+                    <button type="submit" class="vl-submit"><span>Gửi đăng ký khóa học</span><svg class="lx-icon" aria-hidden="true"><use href="#lx-arrow"/></svg></button>
+                </section>
+            </form>
+        }
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+    (() => {
+        const form = document.getElementById("enroll-form");
+        if (!form) return;
+        const languages = document.getElementById("language-choice");
+        const courses = document.getElementById("course-choice");
+        const classes = document.getElementById("ClassId");
+        const options = Array.from(courses.options).slice(1);
+        const groups = Array.from(classes.querySelectorAll("optgroup"));
+        const login = document.getElementById("enroll-login");
+        const summary = document.getElementById("class-summary");
+        const guide = document.getElementById("class-guide");
+        const cover = document.getElementById("class-cover");
+        const display = (id, value) => document.getElementById("class-summary-" + id).textContent = value;
+
+        function showClass() {
+            const item = classes.selectedOptions[0];
+            const live = document.getElementById("live-tuition-notice");
+            if (live) live.hidden = item?.dataset.price === "0";
+            const courseId = item?.parentElement.dataset.course || courses.value;
+            const course = options.find(o => o.value === courseId);
+            cover.src = course?.dataset.image || "/images/adults.jpg";
+            if (login) login.href = "/dang-nhap?returnUrl=" + encodeURIComponent("/dang-ky?classId=" + classes.value);
+            summary.hidden = !classes.value;
+            guide.hidden = !summary.hidden;
+            if (summary.hidden) {
+                document.getElementById("class-guide-title").textContent = course?.textContent || "Bạn muốn học lớp nào?";
+                document.getElementById("class-guide-copy").textContent = course
+                    ? "Có " + (classes.options.length - 1) + " ca học đang mở. Chọn lớp để xem thông tin chi tiết."
+                    : "Chọn ngôn ngữ, khóa học và ca học để xem lịch, giáo viên và học phí tại đây.";
+                return;
+            }
+            const data = item.dataset;
+            display("name", item.parentElement.label);
+            display("code", data.class);
+            display("left", "Còn " + data.left + " chỗ");
+            display("schedule", data.schedule);
+            display("start", "Khai giảng " + data.start);
+            display("place", data.place);
+            display("teacher", "Giáo viên " + data.teacher);
+            display("fee", Number(data.price) ? Number(data.price).toLocaleString("vi-VN") + " ₫" : "Miễn học phí");
+        }
+        function filterList(select, children) {
+            const previous = select.value;
+            select.replaceChildren(select.options[0], ...children);
+            select.value = previous;
+            if (!select.value) select.selectedIndex = 0;
+        }
+        function showCourse() {
+            filterList(classes, groups.filter(g => (!languages.value || g.dataset.language === languages.value)
+                && (!courses.value || g.dataset.course === courses.value)));
+            showClass();
+        }
+        function showLanguage() {
+            filterList(courses, options.filter(o => !languages.value || o.dataset.language === languages.value));
+            showCourse();
+        }
+        document.getElementById("course-filter").hidden = false;
+        languages.addEventListener("change", showLanguage);
+        courses.addEventListener("change", showCourse);
+        classes.addEventListener("change", showClass);
+        showLanguage();
+        const submit = form.querySelector("button[type=submit]");
+        document.addEventListener("submit", event => {
+            if (event.target !== form || event.defaultPrevented) return;
+            submit.disabled = true;
+            submit.querySelector("span").textContent = "Đang gửi đăng ký…";
+        });
+        window.addEventListener("pageshow", () => {
+            submit.disabled = false;
+            submit.querySelector("span").textContent = "Gửi đăng ký khóa học";
+            showLanguage();
+        });
+    })();
+    </script>
+}

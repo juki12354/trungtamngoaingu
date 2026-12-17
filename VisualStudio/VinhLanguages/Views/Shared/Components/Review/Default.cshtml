@@ -1,0 +1,55 @@
+@model VinhLanguages.ViewComponents.Discussion
+@{
+    var course = Model.CourseId != null;
+    var title = course ? "Đánh giá khóa học" : "Bình luận";
+}
+<section id="phan-hoi" class="vl-discussion">
+    <h2>@title (@Model.Reviews.Count)</h2>
+    @if (TempData["ReviewSuccess"] is string message)
+    {
+        <div role="status" class="alert alert-success">@message</div>
+    }
+    @if (TempData["ReviewError"] is string error)
+    {
+        <div role="alert" class="alert alert-danger">@error</div>
+    }
+    @foreach (var review in Model.Reviews)
+    {
+        <article>
+            <strong>@review.FullName</strong>
+            <time>@review.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</time>
+            @if (course)
+            {
+                <span class="vl-stars" aria-label="@review.Stars trên 5 sao">@(new string('★', Math.Clamp(review.Stars, 0, 5)))</span>
+            }
+            <p>@review.Content</p>
+        </article>
+    }
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form action="/phan-hoi" method="post" asp-antiforgery="true">
+            @if (course)
+            {
+                <input type="hidden" name="courseId" value="@Model.CourseId" />
+                <label for="stars">Số sao</label>
+                <select class="form-select w-auto" id="stars" name="stars" required>
+                    @for (var n = 5; n > 0; n--)
+                    {
+                        <option value="@n">@n sao</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <input type="hidden" name="blogId" value="@Model.BlogId" />
+            }
+            <label for="content">@(course ? "Nhận xét của bạn" : "Bình luận của bạn")</label>
+            <textarea class="form-control" id="content" name="content" required maxlength="2000" rows="3"></textarea>
+            <button class="vl-btn mt-3" type="submit">@(course ? "Gửi đánh giá" : "Gửi bình luận")</button>
+        </form>
+    }
+    else
+    {
+        <a class="vl-more" href="/dang-nhap?returnUrl=@Uri.EscapeDataString(Context.Request.Path.ToString() + "#phan-hoi")">Đăng nhập để @(course ? "đánh giá" : "bình luận") →</a>
+    }
+</section>

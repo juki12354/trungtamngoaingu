@@ -1,0 +1,174 @@
+@model VinhLanguages.ViewModels.StudentOverview
+@using VinhLanguages.Utilities
+@{
+    ViewData["Title"] = "Lịch học của tôi";
+    var today = DateTime.UtcNow.AddHours(7).Date;
+    var confirmed = Model.Enrollments.Where(e => e.Status == "Confirmed" && e.Class!.EndDate >= today && e.Class.IsActive).ToList();
+    var pending = Model.Enrollments.Count(e => e.Status == "Pending");
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+}
+<div class="vl-account lx-page lx-student">
+    <partial name="_Icons" />
+    <div class="container lx-container">
+        <header class="lx-heading lx-section-head">
+            <div>
+                <p class="lx-kicker">Cổng học viên</p>
+                <h1>Xin chào, @(User.Identity?.Name)!</h1>
+            </div>
+            <a href="/dang-ky" class="lx-action">Đăng ký lớp mới <svg class="lx-icon" aria-hidden="true"><use href="#lx-arrow"/></svg></a>
+        </header>
+        @if (TempData["EnrollmentNotice"] is string message)
+        {
+            <p class="alert alert-success" role="status">@message</p>
+        }
+        <nav class="lx-nav" aria-label="Tra cứu thông tin học tập">
+            <a href="#lich-hoc"><svg class="lx-icon" aria-hidden="true"><use href="#lx-calendar"/></svg>Lịch học <span>@confirmed.Count</span></a>
+            <a href="#hoc-phi"><svg class="lx-icon" aria-hidden="true"><use href="#lx-card"/></svg>Đăng ký và học phí <span>@Model.Enrollments.Count</span></a>
+            <a href="#ket-qua"><svg class="lx-icon" aria-hidden="true"><use href="#lx-book"/></svg>Kết quả kiểm tra <span>@Model.Results.Count</span></a>
+        </nav>
+        <section id="lich-hoc" class="lx-section" aria-labelledby="schedule-title">
+            <div class="lx-section-head">
+                <h2 id="schedule-title">Lịch học của tôi</h2>
+                <a href="/lich-khai-giang">Lịch khai giảng <span aria-hidden="true">→</span></a>
+            </div>
+            @if (confirmed.Count == 0)
+            {
+                <div class="lx-empty">
+                    <svg class="lx-icon" aria-hidden="true"><use href="#lx-calendar"/></svg>
+                    @if (pending > 0)
+                    {
+                        <p>Bạn có @pending đăng ký chờ duyệt. Lịch học sẽ hiện khi trung tâm xác nhận lớp.
+                            <a href="#hoc-phi">Xem đăng ký và học phí</a></p>
+                    }
+                    else
+                    {
+                        <p>Bạn chưa có lịch học sắp tới. <a href="/khoa-hoc">Khám phá các khóa học</a></p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="lx-schedule">
+                    @foreach (var row in confirmed)
+                    {
+                        var cls = row.Class!;
+                        <article class="lx-class">
+                            <div class="lx-class-head">
+                                <img src="@cls.Course!.Image" alt="" width="76" height="76" />
+                                <div>
+                                    <small>@cls.Name · @(cls.StartDate > today ? "Sắp khai giảng" : "Đang học")</small>
+                                    <h3>@cls.Course.Name</h3>
+                                </div>
+                            </div>
+                            <ul class="lx-facts">
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-clock"/></svg><strong>@cls.Schedule</strong></li>
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-calendar"/></svg>@cls.StartDate.ToString("dd/MM/yyyy") – @cls.EndDate.ToString("dd/MM/yyyy")</li>
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-pin"/></svg>@cls.Campus · Phòng @cls.Room</li>
+                                <li><svg class="lx-icon" aria-hidden="true"><use href="#lx-person"/></svg>Giáo viên @cls.Teacher!.Name</li>
+                            </ul>
+                            @if (row.Tuition > 0)
+                            {
+                                <a class="lx-fee-link" href="/thanh-toan/@row.Id">Xem học phí <span aria-hidden="true">→</span></a>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+        <section id="hoc-phi" class="lx-section" aria-labelledby="fees-title">
+            <div class="lx-section-head">
+                <h2 id="fees-title">Đăng ký và học phí của tôi</h2>
+                @if (pending > 0) { <span class="lx-status lx-status-pending">@pending chờ duyệt</span> }
+            </div>
+            @if (Model.Enrollments.Count == 0)
+            {
+                <div class="lx-empty">
+                    <svg class="lx-icon" aria-hidden="true"><use href="#lx-card"/></svg>
+                    <p>Chưa có đăng ký nào liên kết với tài khoản này. Nếu đã đăng ký với tư cách khách, hãy <a href="/lien-he">liên hệ trung tâm</a>.</p>
+                </div>
+            }
+            else
+            {
+                <div class="lx-data">
+                    <table aria-labelledby="fees-title">
+                        <thead><tr><th scope="col">Đăng ký</th><th scope="col">Khóa học</th><th scope="col">Ngày gửi</th><th scope="col">Trạng thái lớp</th><th scope="col">Học phí</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Enrollments.OrderByDescending(e => e.Id))
+                            {
+                                <tr>
+                                    <td data-label="Đăng ký">#@row.Id</td>
+                                    <td data-label="Khóa học"><strong>@row.Class!.Course!.Name</strong><small>@row.Class.Name</small></td>
+                                    <td data-label="Ngày gửi">@row.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</td>
+                                    <td data-label="Trạng thái lớp">
+                                        @switch (row.Status)
+                                        {
+                                            case "Pending": <span class="lx-status lx-status-pending">Chờ duyệt</span> break;
+                                            case "Confirmed": <span class="lx-status lx-status-active">Đã duyệt</span> break;
+                                            default: <span class="lx-status">Đã từ chối</span> break;
+                                        }
+                                    </td>
+                                    <td data-label="Học phí">
+                                        @if (row.Tuition <= 0)
+                                        {
+                                            <span>Miễn học phí</span>
+                                        }
+                                        else
+                                        {
+                                            <strong>@row.Tuition.ToString("N0", vi) ₫</strong>
+                                            @if (row.Status != "Cancelled")
+                                            {
+                                                <a class="lx-fee-link" href="/thanh-toan/@row.Id">@(row.Payments.FirstOrDefault()?.Label ?? "Xem học phí") <span aria-hidden="true">→</span></a>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section id="ket-qua" class="lx-section" aria-labelledby="assessment-title">
+            <div class="lx-section-head">
+                <h2 id="assessment-title">Kết quả kiểm tra trình độ</h2>
+                <a href="/kiem-tra">Làm bài kiểm tra <span aria-hidden="true">→</span></a>
+            </div>
+            @if (Model.Results.Count == 0)
+            {
+                <div class="lx-empty">
+                    <svg class="lx-icon" aria-hidden="true"><use href="#lx-book"/></svg>
+                    <p>Chưa có bài kiểm tra nào được lưu cho tài khoản này.</p>
+                </div>
+            }
+            else
+            {
+                <div class="lx-data">
+                    <table aria-labelledby="assessment-title">
+                        <thead><tr><th scope="col">Ngày kiểm tra</th><th scope="col">Ngôn ngữ</th><th scope="col">Số câu đúng</th><th scope="col">Trình độ</th><th scope="col">Khóa học gợi ý</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.Results)
+                            {
+                                <tr>
+                                    <td data-label="Ngày kiểm tra">@item.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</td>
+                                    <td data-label="Ngôn ngữ"><strong>@item.Category!.Name</strong></td>
+                                    <td data-label="Số câu đúng">@item.Score/@item.Total</td>
+                                    <td data-label="Trình độ"><span class="lx-status lx-status-active">@item.Level</span></td>
+                                    <td data-label="Khóa học gợi ý">
+                                        @if (item.Course?.IsActive == true)
+                                        {
+                                            <a href="@Function.CourseLink(item.Course)">@item.Course.Name</a>
+                                        }
+                                        else
+                                        {
+                                            <a href="/lien-he">Nhận tư vấn</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

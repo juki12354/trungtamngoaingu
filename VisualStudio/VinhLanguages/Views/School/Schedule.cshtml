@@ -1,0 +1,103 @@
+@model VinhLanguages.Controllers.ClassPage
+@using VinhLanguages.Utilities
+@{
+    ViewData["Title"] = "Lịch khai giảng";
+    var selectedDate = Model.Start?.ToString("yyyy-MM-dd");
+    bool filtering = Model.Language != null || Model.Start.HasValue || Model.Campus != null || Model.Budget.HasValue || Model.OnlyOpen;
+    string PageUrl(int page) => Url.Action("Schedule", "School", new {
+        language = Model.Language, campus = Model.Campus, start = selectedDate,
+        budget = Model.Budget, onlyOpen = Model.OnlyOpen, page
+    })!;
+}
+<div class="vl-discover">
+    <section class="container vl-section">
+        <header class="vl-discover-head">
+            <div>
+                <span class="vl-tag">Tìm lớp học</span>
+                <h1>Lịch khai giảng</h1>
+                <p>So sánh lịch học, địa điểm và học phí trước khi chọn lớp.</p>
+            </div>
+            <a class="vl-more" href="/khoa-hoc?language=@Model.Language">Xem khóa học <span aria-hidden="true">↗</span></a>
+        </header>
+        <form action="/lich-khai-giang" method="get" class="vl-filter vl-filter-schedule">
+            <label>Ngôn ngữ
+                <select class="form-select" name="language" id="lang">
+                    <option value="">Tất cả ngôn ngữ</option>
+                    @foreach (var lang in Model.Languages)
+                    {
+                        <option value="@lang.Code" selected="@(lang.Code == Model.Language)">@lang.Name</option>
+                    }
+                </select>
+            </label>
+            <label>Cơ sở
+                <select class="form-select" name="campus">
+                    <option value="">Tất cả cơ sở</option>
+                    @foreach (var campus in Model.Campuses)
+                    {
+                        <option value="@campus" selected="@(campus == Model.Campus)">@campus</option>
+                    }
+                </select>
+            </label>
+            <label>Khai giảng từ
+                <input class="form-control" type="date" name="start" value="@selectedDate" />
+            </label>
+            <label>Học phí tối đa
+                <select class="form-select" name="budget">
+                    <option value="">Mọi mức phí</option>
+                    @foreach (int value in new[] { 1000000, 2000000, 3000000, 4000000, 5000000 })
+                    {
+                        <option value="@value" selected="@(value == Model.Budget)">@Function.Money(value)</option>
+                    }
+                </select>
+            </label>
+            <label class="vl-check-open"><input type="checkbox" name="onlyOpen" value="true" checked="@Model.OnlyOpen" />Chỉ lớp còn chỗ</label>
+            <button class="vl-btn" type="submit">Lọc lịch</button>
+        </form>
+        <div class="vl-match">
+            <span role="status"><strong>@Model.Total lớp</strong> sắp khai giảng</span>
+            @if (filtering) { <a href="/lich-khai-giang">Xóa bộ lọc</a> }
+        </div>
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="vl-no-match">Chưa có lớp phù hợp. Hãy thử đổi bộ lọc hoặc <a class="vl-more" href="/lien-he">liên hệ để nhận lịch mới</a>.</p>
+        }
+        else
+        {
+            <div class="vl-timetable">
+                <table aria-label="Các lớp sắp khai giảng">
+                    <thead><tr><th scope="col">Khóa học và giáo viên</th><th scope="col">Lịch học và cơ sở</th><th scope="col">Khai giảng</th><th scope="col">Học phí / khóa</th><th scope="col">Chỗ trống</th><th scope="col"><span class="visually-hidden">Đăng ký</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <a href="@Function.CourseLink(row.Course)">@row.Course.Name</a>
+                                <small>@row.Name · @row.Teacher</small>
+                            </th>
+                            <td>@row.Schedule<small>@row.Campus · @row.Room</small></td>
+                            <td data-label="Khai giảng"><time datetime="@row.StartDate.ToString("yyyy-MM-dd")">@row.StartDate.ToString("dd/MM/yyyy")</time></td>
+                            <td data-label="Học phí / khóa"><strong>@Function.Money(row.Course.Tuition)</strong></td>
+                            <td data-label="Chỗ trống"><span class="vl-seats">@Math.Max(0, row.Remaining) / @row.Capacity</span></td>
+                            <td>
+                                @if (row.Remaining > 0)
+                                {
+                                    <a class="vl-btn" href="/dang-ky?classId=@row.Id" aria-label="Đăng ký lớp @row.Name">Đăng ký lớp</a>
+                                }
+                                else { <span>Đã đủ chỗ</span> }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.Pages > 1)
+            {
+                <nav class="vl-pages" aria-label="Trang lịch học">
+                    @if (Model.Page > 1) { <a href="@PageUrl(Model.Page - 1)">← Trước</a> }
+                    <span>Trang @Model.Page / @Model.Pages</span>
+                    @if (Model.Page < Model.Pages) { <a href="@PageUrl(Model.Page + 1)">Sau →</a> }
+                </nav>
+            }
+        }
+    </section>
+</div>

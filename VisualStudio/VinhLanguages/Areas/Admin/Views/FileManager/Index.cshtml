@@ -1,0 +1,42 @@
+@model IReadOnlyList<string>
+@{ ViewData["Title"] = "Thư viện ảnh"; }
+<div class="editor-heading">
+    <div><h1>Thư viện ảnh</h1><p>Ảnh tải lên dùng chung cho ảnh bìa và bộ ảnh khóa học.</p></div>
+    <a asp-route="AdminCourseList" class="btn btn-outline-success">Quản lý khóa học</a>
+</div>
+@if (TempData["EditorNotice"] is string notice) { <p class="alert alert-success" role="status">@notice</p> }
+@if (TempData["EditorError"] is string error) { <p class="alert alert-warning" role="alert">@error</p> }
+<form asp-controller="FileSystem" asp-action="Upload" method="post" enctype="multipart/form-data" class="editor-panel p-4 mb-4">
+    <label class="form-label fw-semibold" for="file">Ảnh mới</label>
+    <div class="d-flex gap-2 flex-wrap">
+        <input id="file" type="file" name="file" accept="image/png,image/jpeg,image/webp" required class="form-control w-auto flex-grow-1" />
+        <button type="submit" class="btn btn-success">Tải ảnh lên</button>
+    </div>
+    <div class="form-text">Chấp nhận JPG, PNG hoặc WebP đến 5 MB. Máy chủ sẽ lưu ảnh dưới dạng WebP.</div>
+</form>
+@if (Model.Count == 0)
+{
+    <div class="editor-panel p-5 text-center text-secondary">Chưa có ảnh nào được tải lên. Bạn có thể chọn ảnh có sẵn khi chỉnh sửa khóa học.</div>
+}
+else
+{
+    <div class="editor-library">
+    @foreach (var url in Model)
+    {
+        <form asp-controller="FileSystem" asp-action="Delete" method="post" class="editor-panel">
+            <input name="url" type="hidden" value="@url" />
+            <img loading="lazy" src="@url" alt="Ảnh thư viện" />
+            <div class="p-3">
+                <p class="text-break small text-secondary">@System.IO.Path.GetFileName(url)</p>
+                <div class="d-flex gap-2 justify-content-between align-items-start">
+                    <a class="btn btn-outline-success btn-sm" href="@url" target="_blank" rel="noopener">Xem ảnh</a>
+                    <details>
+                        <summary class="text-danger small">Xóa ảnh</summary>
+                        <button type="submit" class="btn btn-sm btn-danger mt-2">Xác nhận xóa</button>
+                    </details>
+                </div>
+            </div>
+        </form>
+    }
+    </div>
+}

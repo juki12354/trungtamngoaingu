@@ -1,0 +1,86 @@
+@model VinhLanguages.Controllers.HomePage
+@{
+    ViewData["Title"] = "Trung tâm ngoại ngữ Vinh";
+    var allCourses = Url.Action("Index", "Courses", new { language = Model.Language });
+}
+@section Styles { <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" /> }
+<section class="vl-hero home-hero">
+    <div class="container vl-intro">
+        <div>
+            <span class="vl-tag vl-hero-label">Trung tâm ngoại ngữ Vinh</span>
+            <h1>Mở lời <em>tự tin.</em><br />Mở lối <span>tương lai.<svg viewBox="0 0 380 17" aria-hidden="true" preserveAspectRatio="none"><path d="M4 13 Q168 -6 376 10" /></svg></span></h1>
+            <p>Khám phá @Model.Categories.Count ngôn ngữ cùng Vinh Languages. Luyện nói cùng giáo viên và chọn lớp phù hợp với mục tiêu của bạn.</p>
+            <div class="vl-actions">
+                <a class="vl-btn" href="/khoa-hoc">Khám phá khóa học <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowUpRight"></use></svg></a>
+                <a class="vl-btn vl-outline" href="/kiem-tra">
+                    <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#CirclePlay"></use></svg>
+                    Kiểm tra trình độ
+                </a>
+            </div>
+        </div>
+        <div class="vl-photo">
+            <img class="vl-cover" src="/images/hero.jpg" alt="Nhóm học viên trao đổi trong thư viện" fetchpriority="high" />
+            <span class="vl-hello" lang="en">Hello, future! <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Sparkles"></use></svg></span>
+            <span class="home-orbit" aria-hidden="true"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Globe2"></use></svg></span>
+            <a class="vl-mentors" href="/giao-vien">
+                <span aria-hidden="true">
+                    <img src="/images/teacher1.jpg" alt="" />
+                    <img src="/images/teacher2.jpg" alt="" />
+                    <img src="/images/teacher3.jpg" alt="" />
+                </span>
+                <span class="mentor-link"><strong>@Model.TeacherCount giáo viên</strong>Gặp đội ngũ giảng dạy</span> <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowUpRight"></use></svg>
+            </a>
+        </div>
+    </div>
+    <div class="container vl-numbers">
+        <a href="/khoa-hoc"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#BookOpen"></use></svg><span><strong>@Model.CourseCount</strong> Khóa học</span></a>
+        <a href="/giao-vien"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#GraduationCap"></use></svg><span><strong>@Model.TeacherCount</strong> Giáo viên</span></a>
+        <a href="/kiem-tra"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Languages"></use></svg><span><strong>@Model.Categories.Count</strong> Ngôn ngữ</span></a>
+        <a class="vl-more" href="/lich-khai-giang"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#CalendarDays"></use></svg> Xem lịch khai giảng <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowRight"></use></svg></a>
+    </div>
+</section>
+<section id="chuong-trinh" class="vl-section container">
+    <div class="vl-section-head">
+        <div><span class="vl-tag">Chương trình học</span><h2>Khóa học nổi bật</h2></div>
+        <a class="vl-more" href="@allCourses">Tất cả khóa học <span aria-hidden="true">→</span></a>
+    </div>
+    <nav class="vl-categories" aria-label="Lọc khóa học theo ngôn ngữ">
+        <a href="/#chuong-trinh" aria-current="@(Model.Language == null ? "true" : null)">Tất cả</a>
+        @foreach (var category in Model.Categories)
+        {
+            <a href="/?language=@category.Code#chuong-trinh" aria-current="@(category.Code == Model.Language ? "true" : null)">@category.Name</a>
+        }
+    </nav>
+    @await Component.InvokeAsync("Course", new { group = "featured", language = Model.Language })
+</section>
+<section class="home-advice">
+    <div class="container">
+        <div>
+            <span class="home-eyebrow">Tư vấn lộ trình</span>
+            <h2>Bắt đầu từ trình độ của bạn.</h2>
+            <p>Làm bài kiểm tra để nhận gợi ý khóa học và ca học phù hợp.</p>
+        </div>
+        <div class="home-actions">
+            <a href="/kiem-tra">Kiểm tra trình độ <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowUpRight"></use></svg></a>
+            <a href="/lien-he">Gửi yêu cầu tư vấn <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowRight"></use></svg></a>
+        </div>
+    </div>
+</section>
+<section class="vl-band">
+    <div class="container vl-section">
+        <div class="vl-section-head">
+            <div><span class="vl-tag">Mới tại Vinh Languages</span><h2>Khóa học mới</h2></div>
+            <a class="vl-more" href="/dang-ky">Chọn lớp học <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="vl-compact">
+            @await Component.InvokeAsync("Course", new { group = "new" })
+        </div>
+    </div>
+</section>
+<section class="container vl-section">
+    <div class="vl-section-head">
+        <div><span class="vl-tag">Góc học tập</span><h2>Bài viết mới nhất</h2></div>
+        <a class="vl-more" href="/tin-tuc">Tất cả bài viết <span aria-hidden="true">→</span></a>
+    </div>
+    @await Component.InvokeAsync("Blog")
+</section>

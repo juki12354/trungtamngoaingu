@@ -1,0 +1,22 @@
+@model List<Menu>
+@foreach (var item in Model.Where(m => m.ParentId == null))
+{
+    var children = Model.Where(x => x.ParentId == item.Id).ToList();
+    var current = Context.Request.Path == item.Url ||
+        (item.Url.StartsWith('/') && item.Url.Length > 1 && !item.Url.EndsWith('/') &&
+         Context.Request.Path.StartsWithSegments(item.Url)) ||
+        children.Any(x => Context.Request.Path == x.Url);
+    <div class="nav-item @(children.Count>0?"dropdown d-flex flex-wrap align-items-center":"")">
+        <a class="nav-link @(current?"active":"")" href="@item.Url" aria-current="@(current?"page":null)">@item.Title</a>
+        @if (children.Count > 0)
+        {
+            <button class="nav-link dropdown-toggle px-1" type="button" aria-label="Mở mục @item.Title" data-bs-toggle="dropdown" aria-expanded="false"></button>
+            <div class="dropdown-menu">
+                @foreach(var child in children)
+                {
+                    <a href="@child.Url" class="dropdown-item">@child.Title</a>
+                }
+            </div>
+        }
+    </div>
+}

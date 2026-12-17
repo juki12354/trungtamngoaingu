@@ -1,0 +1,37 @@
+@model IReadOnlyList<VinhLanguages.Models.Menu>
+@{ ViewData["Title"] = "Quản lý menu"; }
+<div class="editor-heading">
+    <div><h1>Quản lý menu</h1><p>Sắp xếp thanh điều hướng và các mục con trên website.</p></div>
+    <a asp-action="Create" class="btn btn-success">+ Thêm menu</a>
+</div>
+@if (TempData["EditorNotice"] is string notice) { <p class="alert alert-success" role="status">@notice</p> }
+<div class="editor-panel table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Thứ tự</th><th>Tên mục</th><th>Đường dẫn</th><th>Hiển thị</th><th class="text-end">Thao tác</th></tr></thead>
+        <tbody>
+        @foreach (var root in Model)
+        {
+            @foreach (var item in root.Children.Prepend(root))
+            {
+                <tr>
+                    <td>@item.SortOrder</td>
+                    <td>
+                        @if (item.ParentId == null) { <strong>@item.Title</strong> }
+                        else { <span class="ms-3">↳ @item.Title</span> }
+                    </td>
+                    <td><a href="@item.Url" target="_blank" rel="noopener">@item.Url</a></td>
+                    <td>
+                        @if (item.IsActive && root.IsActive) { <span class="badge text-bg-success">Đang hiện</span> }
+                        else { <span class="badge text-bg-secondary">@(item.IsActive ? "Ẩn theo mục cha" : "Đã ẩn")</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success">Sửa</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                    </td>
+                </tr>
+            }
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5">Chưa có mục điều hướng.</td></tr> }
+        </tbody>
+    </table>
+</div>

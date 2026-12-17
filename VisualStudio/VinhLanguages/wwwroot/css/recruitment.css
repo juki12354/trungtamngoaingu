@@ -1,0 +1,39 @@
+.recruitment { overflow-wrap: anywhere; }
+.recruitment .rc-intro h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 600; letter-spacing: -.04em; }
+.rc-intro p { color: #48685f; margin: .5rem 0 1.75rem; }
+.rc-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; list-style: none; padding: 1.5rem; margin: 0 0 2rem; border-radius: 1rem; background: #edf7f2; counter-reset: step; }
+.rc-steps li { display: grid; grid-template-columns: 2.55rem 1fr; align-content: start; column-gap: .9rem; }
+.rc-steps li::before { counter-increment: step; content: counter(step, decimal-leading-zero); grid-row: 1 / span 2; border-radius: 50%; align-self: start; text-align: center; background: var(--green); color: #fff; line-height: 2.55rem; font-weight: 600; }
+.rc-steps span, .rc-link small { color: #47685e; font-size: .875rem; }
+.rc-card { border: 1px solid var(--line); padding: clamp(1rem, 2.4vw, 2rem); border-radius: 1rem; background: #fff; box-shadow: 0 8px 24px #183e3508; }
+.rc-card .form-label { font-weight: 500; font-size: .92rem; }
+.rc-card hr { margin: 1.6rem 0; border-color: #8eafa6; }
+.rc-card summary { cursor: pointer; color: var(--green); font-weight: 500; }
+.rc-card summary.h5 { margin: 0; }
+.rc-card[open] > summary.h5 { margin-bottom: 1rem; }
+.rc-link { display: grid; margin: .6rem 0; padding: .85rem; border-radius: .7rem; text-decoration: none; border: 1px solid var(--line); }
+.rc-link:hover, .rc-link.current { background: #eef9f3; border-color: var(--green); }
+.rc-state { background: #fff3ce; color: #75500c; padding: .28rem .72rem; border-radius: 1.25rem; font-size: .8rem; font-weight: 600; display: inline-block; }
+.rc-state[data-status="approved"] { background: #e2f5e9; color: #075b43; }
+.rc-state[data-status="rejected"] { background: #fbe4e3; color: #812923; }
+.rc-state[data-status="test_assigned"], .rc-state[data-status="review"] { background: #e9f3ff; color: #134e83; }
+.rc-summary { display: grid; grid-template-columns: minmax(6rem, 34%) 1fr; gap: .7rem; }
+.rc-summary dt { font-size: .92rem; color: #47685e; font-weight: 500; }
+.rc-summary dd { margin: 0; }
+.rc-summary dd, .rc-text, .rc-answer { white-space: pre-wrap; }
+.rc-answer { padding: .9rem; background: #f2f7f5; border-left: 3px solid var(--green); border-radius: .35rem; }
+.rc-clock { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; background: var(--dark); color: white; border-radius: .7rem; position: sticky; top: .5rem; z-index: 2; margin: 1rem 0; padding: .75rem 1rem; }
+.rc-clock strong { font-variant-numeric: tabular-nums; }
+.rc-question { padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
+.rc-question legend { color: var(--green); }
+.rc-choice { display: flex; gap: .6rem; padding: .45rem .7rem; border-radius: .45rem; cursor: pointer; }
+.rc-choice input { flex-shrink: 0; }
+.rc-choice:hover, .rc-choice:has(input:checked) { background: #edf7f2; }
+@media (max-width: 991.98px) {
+    .rc-steps { grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+}
+@media (max-width: 575.98px) {
+    .rc-summary { grid-template-columns: 1fr; gap: .1rem; }
+    .rc-summary dd { margin-bottom: .65rem; }
+    .rc-card .btn { white-space: normal; overflow-wrap: anywhere; }
+}

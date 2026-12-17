@@ -1,0 +1,12 @@
+bin
+obj
+.vs
+.git
+*.user
+.env*
+**/*.pfx
+appsettings.Development.json
+wwwroot/files
+Properties/launchSettings.json
+**/secrets.json
+**/vinh-mvc.json

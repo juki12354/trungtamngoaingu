@@ -1,0 +1,214 @@
+/* Public accounts share a two-column welcome and one form, with a compact mobile layout. */
+.access-page {
+  --field-border: #c9d7cf;
+  --field-muted: #66796e;
+  background: var(--paper);
+  color: var(--forest);
+  padding-block: clamp(44px, 5.2vw, 84px) clamp(64px, 6vw, 104px);
+  min-height: calc(100svh - 118px);
+  display: grid;
+  align-items: center;
+}
+.access-page .access-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(52px, 7.6vw, 114px);
+  max-width: 1160px;
+}
+.access-intro { max-width: 560px; }
+.access-label {
+  color: var(--leaf);
+  font-size: .75rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  font-weight: 650;
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+}
+.access-label > span { width: 32px; height: 2px; background: currentColor; }
+.access-intro h1 {
+  margin: 1rem 0 1.5rem;
+  font-size: clamp(46px,4.6vw,68px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.access-intro h1 em { color: var(--leaf); font-style: normal; position: relative; white-space: nowrap; }
+.access-intro h1 em::after {
+  content: '';
+  position: absolute;
+  left: -.04em;
+  width: 100%;
+  bottom: -.14em;
+  height: .2em;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 16' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'%3E%3Cpath fill='%23f3b743' d='M2 11Q69 -6 153 6Q164 9 155 12Q86 6 10 16Q0 16 2 11'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.access-intro p { color: var(--quiet); font-size: 17px; line-height: 1.75; max-width: 43ch; margin: 0; }
+.access-photo { position: relative; margin: 2.5rem 1.5rem 0 0; }
+.access-photo img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1.8;
+  object-fit: cover;
+  object-position: 48% 69%;
+  border-radius: 68px 16px 68px 16px;
+}
+.speech-note {
+  position: absolute;
+  top: -1.25rem;
+  right: -.75rem;
+  padding: .7rem 1.25rem;
+  border-radius: 28px 28px 28px 4px;
+  background: var(--honey);
+  display: flex;
+  gap: .5rem;
+  transform: rotate(6deg);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -.04em;
+  align-items: center;
+}
+.speech-note .vl-icon { width: 22px; height: 22px; }
+.access-loop {
+  width: 22%; height: auto; position: absolute; bottom: -5%; right: -8%;
+  fill: none; stroke: var(--leaf); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3;
+}
+.access-form {
+  justify-self: end;
+  width: 100%;
+  max-width: 496px;
+  padding: clamp(1.75rem,3.1vw,3rem);
+  border: 1px solid #dfe7db;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 20px 55px -24px #16473526,0 3px 5px #264c3605;
+}
+.access-form h2 {
+  font-size: clamp(1.8rem,2.45vw,2.15rem);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  margin: 0 0 1.5rem;
+  color: var(--forest);
+}
+.access-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  margin-bottom: 1.625rem;
+  background: #f1f4ef;
+  border-radius: 12px;
+}
+.access-modes a {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px;
+  color: #54665d;
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 500;
+  gap: .5rem;
+  padding: .25rem;
+  border-radius: 9px;
+}
+.access-modes a:hover { color: var(--leaf); }
+.access-modes [aria-current] { color: var(--leaf); background: #fff; box-shadow: 0 1px 5px #18493120; font-weight: 600; }
+.access-modes .vl-icon { width: 19px; height: 19px; }
+.access-field + .access-field { margin-top: 1.125rem; }
+.access-field > label { margin-bottom: .5rem; font-size: .9rem; line-height: 1.4; font-weight: 550; }
+.access-input { position: relative; color: var(--field-muted); }
+.access-input > .vl-icon {
+  position: absolute;
+  pointer-events: none;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.access-input input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--field-border);
+  padding: .85rem .875rem .85rem 2.875rem;
+  border-radius: 11px;
+  height: 52px;
+  font-size: 15px;
+  color: var(--forest);
+  background: #fff;
+  transition: border-color .18s, box-shadow .18s;
+}
+.access-input input::placeholder { color: #728078; }
+.access-input input:is([name=Password],[name=ConfirmPassword]) { padding-right: 3.25rem; }
+.access-input:focus-within { color: var(--leaf); }
+.access-input input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px #08654d1c; }
+.access-reveal {
+  position: absolute; border: none; background: none;
+  right: .25rem; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  color: var(--field-muted);
+  border-radius: 8px;
+}
+.access-reveal:hover { color: var(--leaf); }
+.access-reveal[aria-pressed=false] .vl-icon:last-child,
+.access-reveal[aria-pressed=true] .vl-icon:first-child { display: none; }
+.access-help { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: 1.125rem; font-size: .875rem; }
+.access-help label { display: flex; align-items: center; gap: .5rem; cursor: pointer; color: var(--quiet); }
+.access-help input { width: 16px; height: 16px; accent-color: var(--leaf); margin: 0; }
+.access-help a { margin-left: auto; }
+.access-help a, .access-bottom a { font-weight: 600; color: var(--leaf); text-decoration: none; }
+.access-help a:hover, .access-bottom a:hover { text-decoration: underline; }
+.access-submit {
+  display: flex; width: 100%; align-items: center; gap: .75rem; justify-content: center;
+  min-height: 52px; color: white; font-weight: 600; font-size: 1rem; padding: .75rem;
+  margin-top: 1.5rem; background: var(--leaf); border: 0; border-radius: 11px;
+  transition: background .2s;
+}
+.access-submit:hover { background: var(--forest); }
+.access-submit:disabled { opacity: .75; cursor: wait; }
+.access-submit .vl-icon { transition: transform .2s; }
+.access-submit:hover .vl-icon { transform: translateX(3px); }
+.access-bottom { text-align: center; color: var(--quiet); font-size: .875rem; margin: 1.5rem 0 0; }
+.access-bottom a { margin-left: .25rem; }
+.access-bottom .vl-icon { width: 16px; height: 16px; margin-right: .25rem; vertical-align: text-bottom; }
+.access-form .field-validation-error, .access-form .validation-summary-errors { display: block; margin-top: .375rem; color: #a12d1c; font-size: .85rem; }
+.access-form .input-validation-error { border-color: #b5452f; }
+.access-form .validation-summary-errors ul { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: #fff1ed; list-style: none; }
+.access-new { padding-block: 3rem 4rem; }
+.access-new .access-field + .access-field { margin-top: .875rem; }
+.access-new .access-input input { height: 48px; }
+.access-new .access-form h2 { font-size: clamp(1.5rem,2vw,1.875rem); }
+@media(max-width:1199px) {
+  .access-page .access-grid { width: 92%; grid-template-columns: 1fr 1fr; gap: 5vw; }
+  .access-intro p { font-size: 1rem; }
+  .access-photo img { aspect-ratio: 1.53; }
+}
+@media(max-width:900px) {
+  .access-page .access-grid { width: 100%; grid-template-columns: 1fr; gap: 1.5rem; max-width: 540px; }
+  .access-page { padding: 2.5rem 0 4.5rem; min-height: auto; }
+  .access-form { max-width: none; }
+  .access-intro { text-align: center; }
+  .access-intro h1 { margin: .75rem 0 0; font-size: clamp(26px,5.4vw,38px); line-height: 1.28; }
+  .access-intro h1 br, .access-photo { display: none; }
+  .access-intro p { display: none; }
+  .access-label { justify-content: center; font-size: .7rem; }
+  .access-label > span { width: 24px; }
+  .access-label::after { content: ""; width: 24px; height: 2px; background: currentColor; }
+  .access-input input { font-size: 1rem; }
+}
+@media(max-width:520px) {
+  .access-page { padding-top: 2rem; }
+  .access-page .access-grid { padding-inline: 1rem; }
+  .access-form { padding: 1.5rem 1.25rem; border-radius: 18px; }
+  .access-form h2 { font-size: 1.55rem; margin-bottom: 1.25rem; }
+  .access-modes { margin-bottom: 1.25rem; }
+  .access-modes a { font-size: .8125rem; gap: .375rem; }
+  .access-help, .access-bottom { font-size: .8125rem; }
+}
+@media(max-width:370px) {
+  .access-modes .vl-icon { display: none; }
+  .access-help { font-size: .75rem; }
+  .access-intro h1 { font-size: 1.5rem; }
+}
+@media(prefers-reduced-motion:reduce) { .access-form * { transition: none; } }

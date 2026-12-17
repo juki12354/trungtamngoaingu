@@ -1,0 +1,151 @@
+@model VinhLanguages.Controllers.QuizPage
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Kiểm tra trình độ";
+    var count = Model.Questions.Count;
+}
+<div class="vl-discover">
+    <section class="container vl-section">
+        @if (Model.Language == null)
+        {
+            var nativeNames = new Dictionary<string,string>
+            {
+                ["en"] = "English", ["zh"] = "中文", ["ko"] = "한국어", ["ja"] = "日本語",
+                ["fr"] = "Français", ["de"] = "Deutsch", ["it"] = "Italiano", ["es"] = "Español",
+                ["pt"] = "Português", ["ru"] = "Русский", ["ar"] = "العربية", ["hi"] = "हिन्दी",
+                ["th"] = "ภาษาไทย", ["id"] = "Bahasa Indonesia", ["vi"] = "Tiếng Việt", ["tr"] = "Türkçe"
+            };
+            <header class="vl-discover-head">
+                <div>
+                    <span class="vl-tag">Xếp lớp đầu vào</span>
+                    <h1>Kiểm tra trình độ</h1>
+                    <p>Chọn ngôn ngữ để làm bài trắc nghiệm từ vựng, ngữ pháp và đọc hiểu. Bạn sẽ nhận được gợi ý khóa học và lớp còn chỗ.</p>
+                </div>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="vl-more" href="/dang-nhap?returnUrl=%2Fkiem-tra">Đăng nhập để lưu kết quả <span aria-hidden="true">↗</span></a>
+                }
+            </header>
+            <nav class="vl-language-grid" aria-label="Chọn ngôn ngữ kiểm tra">
+                @foreach (var item in Model.Languages)
+                {
+                    <a href="?language=@item.Code">
+                        <strong>@item.Name</strong>
+                        <small lang="@item.Code" dir="auto">@nativeNames.GetValueOrDefault(item.Code, item.Code.ToUpperInvariant())</small>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                }
+            </nav>
+        }
+        else if (count == 0)
+        {
+            <h1>Kiểm tra trình độ @Model.Language.Name</h1>
+            <p>Đề thi đang được cập nhật. <a class="vl-more" href="/kiem-tra">Chọn ngôn ngữ khác</a></p>
+        }
+        else
+        {
+            <div class="vl-assessment">
+                <header class="vl-discover-head">
+                    <div>
+                        <span class="vl-tag">Kiểm tra trình độ</span>
+                        <h1>@Model.Language.Name</h1>
+                    </div>
+                    <a class="vl-more" href="/kiem-tra">Đổi ngôn ngữ</a>
+                </header>
+                <form method="post" action="/kiem-tra" id="placement-quiz">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="categoryId" value="@Model.Language.Id" />
+                    <div class="vl-quiz-progress" hidden>
+                        <div><strong id="question-index"></strong><span id="question-progress" role="status"></span></div>
+                        <progress max="@count" value="0" aria-label="Số câu đã trả lời"></progress>
+                    </div>
+                    @for (int i = 0; i < count; i++)
+                    {
+                        var q = Model.Questions[i];
+                        var opts = JsonSerializer.Deserialize<string[]>(q.Options)!;
+                        <fieldset class="vl-question">
+                            <legend tabindex="-1">
+                                <small>Câu @(i + 1) · @q.Level</small>
+                                <span dir="auto">@q.Prompt</span>
+                            </legend>
+                            <div class="vl-answers">
+                                @for (int j = 0; j < opts.Length; j++)
+                                {
+                                    <label>
+                                        <input type="radio" required name="answers[@i]" value="@j" />
+                                        <span dir="auto">@opts[j]</span>
+                                    </label>
+                                }
+                            </div>
+                        </fieldset>
+                    }
+                    <p id="quiz-help" role="alert" hidden>Hãy chọn một đáp án trước khi tiếp tục.</p>
+                    <div class="vl-quiz-actions">
+                        <button type="button" id="question-prev" class="vl-btn vl-outline" hidden>← Câu trước</button>
+                        <button type="button" id="question-next" class="vl-btn" hidden>Câu tiếp →</button>
+                        <button type="submit" class="vl-btn">Xem kết quả và gợi ý lớp</button>
+                    </div>
+                </form>
+            </div>
+        }
+    </section>
+</div>
+@section Scripts {
+<script>
+    (() => {
+        const form = document.getElementById('placement-quiz');
+        if (!form) return;
+        const steps = Array.from(form.querySelectorAll('fieldset'));
+        const prev = form.querySelector('#question-prev');
+        const next = form.querySelector('#question-next');
+        const submit = form.querySelector('[type=submit]');
+        const help = form.querySelector('#quiz-help');
+        let current = 0;
+        function update() {
+            const answered = form.querySelectorAll('input:checked').length;
+            form.querySelector('progress').value = answered;
+            form.querySelector('#question-progress').textContent = 'Đã trả lời ' + answered + ' câu';
+            help.hidden = true;
+        }
+        function show(i, focus = true) {
+            current = i;
+            steps.forEach((step, j) => step.hidden = i !== j);
+            prev.hidden = i === 0;
+            next.hidden = i === steps.length - 1;
+            submit.hidden = !next.hidden;
+            form.querySelector('#question-index').textContent = 'Câu ' + (i + 1) + ' / ' + steps.length;
+            update();
+            if (focus) steps[i].querySelector('legend').focus();
+        }
+        function validate(index) {
+            if (index !== current) show(index);
+            help.hidden = false;
+            steps[index].querySelector('input').focus();
+        }
+        function advance() {
+            if (!steps[current].querySelector('input:checked')) validate(current);
+            else if (current < steps.length - 1) show(current + 1);
+        }
+        prev.addEventListener('click', () => show(current - 1));
+        next.addEventListener('click', advance);
+        form.addEventListener('change', update);
+        form.addEventListener('submit', event => {
+            if (current < steps.length - 1) {
+                event.preventDefault();
+                advance();
+                return;
+            }
+            const missing = steps.findIndex(step => !step.querySelector('input:checked'));
+            if (missing !== -1) {
+                event.preventDefault();
+                validate(missing);
+            }
+        });
+        // No JS leaves every native radio group visible and required.
+        form.noValidate = true;
+        form.querySelector('.vl-quiz-progress').hidden = false;
+        show(0, false);
+        window.addEventListener('pageshow', update);
+    })();
+</script>
+}

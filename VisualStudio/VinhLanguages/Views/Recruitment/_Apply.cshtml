@@ -1,0 +1,39 @@
+@model RecruitmentPage
+@using System.Security.Claims
+@{ var input = Model.Input; }
+<form action="/ung-tuyen" method="post" enctype="multipart/form-data" class="rc-card">
+    @Html.AntiForgeryToken()
+    <h2 class="h4">Gửi hồ sơ ứng tuyển</h2>
+    <p>Trung tâm sẽ đối chiếu thông tin với CV để giao đề đúng cấp độ. Email liên hệ của bạn là <strong>@User.FindFirstValue(ClaimTypes.Email)</strong>.</p>
+    @if (ViewData["CvError"] is string error)
+    {
+        <div role="alert" class="alert alert-danger">@error Hãy chọn lại tệp trước khi gửi.</div>
+    }
+    <div class="row g-3 mb-3">
+        <div class="col-md-7">
+            <label class="form-label" for="cv-name">Họ và tên</label>
+            <input class="form-control" id="cv-name" name="Name" value="@input.Name" autocomplete="name" required minlength="2" maxlength="150" />
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="cv-phone">Số điện thoại</label>
+            <input class="form-control" type="tel" id="cv-phone" name="Phone" value="@input.Phone" autocomplete="tel" required minlength="8" maxlength="20" />
+        </div>
+    </div>
+    <partial name="_Levels" model="@(new RecruitmentSelect(Model.Languages, input.CategoryId, input.Level))" />
+    <div class="row g-3 mt-0 mb-3">
+        <div class="col-md-5">
+            <label class="form-label" for="cv-years">Kinh nghiệm dạy (năm)</label>
+            <input class="form-control" type="number" id="cv-years" name="Experience" value="@input.Experience" min="0" max="60" required />
+        </div>
+        <div class="col-md-7">
+            <label class="form-label" for="cv-file">CV định dạng PDF hoặc DOCX · tối đa 5 MB</label>
+            <input class="form-control" type="file" id="cv-file" name="Cv" accept=".pdf,.docx" required />
+        </div>
+    </div>
+    <label for="cv-degree" class="form-label">Bằng cấp, chứng chỉ và thành tích</label>
+    <textarea class="form-control mb-3" id="cv-degree" name="Qualifications" rows="4" required minlength="10" maxlength="3000" placeholder="Nêu tên chứng chỉ, điểm hoặc cấp độ, đơn vị cấp và kinh nghiệm liên quan.">@input.Qualifications</textarea>
+    <label for="cv-letter" class="form-label">Giới thiệu và mục tiêu giảng dạy (tùy chọn)</label>
+    <textarea class="form-control mb-3" id="cv-letter" name="CoverLetter" rows="3" maxlength="3000">@input.CoverLetter</textarea>
+    <p class="small text-secondary">Chỉ bạn và quản trị viên được tải tệp CV.</p>
+    <button type="submit" class="btn btn-primary">Gửi hồ sơ ứng tuyển</button>
+</form>

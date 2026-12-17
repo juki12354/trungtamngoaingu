@@ -1,0 +1,119 @@
+@model RecruitmentPage
+@{
+    ViewData["Title"] = "Tuyển dụng giáo viên";
+    var current = Model.Current;
+    var exam = Model.Exam;
+}
+<div class="container py-5 recruitment">
+    <header class="rc-intro">
+        <div class="small fw-semibold text-uppercase text-primary mb-2">Gia nhập Vinh Languages</div>
+        <h1>Tuyển dụng giáo viên</h1>
+        <p>Chia sẻ kinh nghiệm giảng dạy và chọn ngôn ngữ bạn muốn đồng hành cùng học viên.</p>
+    </header>
+    @if (exam?.Open != true)
+    {
+        <ol class="rc-steps" aria-label="Quy trình tuyển dụng">
+            <li><strong>Gửi hồ sơ</strong><span>Đính kèm CV và khai báo cấp độ.</span></li>
+            <li><strong>Kiểm tra chuyên môn</strong><span>Nhận đề sau khi trung tâm đối chiếu CV.</span></li>
+            <li><strong>Nhận kết quả</strong><span>Xem điểm và phản hồi ngay tại đây.</span></li>
+        </ol>
+    }
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <section class="rc-card">
+            <h2 class="h4">Bắt đầu ứng tuyển</h2>
+            <p>Đăng nhập để tải lên CV dạng PDF hoặc DOCX, tối đa 5 MB. Bạn có thể dùng tài khoản học viên để theo dõi hồ sơ và làm bài kiểm tra.</p>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-primary" href="/dang-nhap?returnUrl=%2Fung-tuyen">Đăng nhập để gửi CV</a>
+                <a class="btn btn-outline-primary" href="/dang-ky-tai-khoan?returnUrl=%2Fung-tuyen">Tạo tài khoản</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <div class="row g-4">
+            <aside class="col-lg-4">
+                <div class="rc-card">
+                    <h2 class="h5">Hồ sơ của bạn</h2>
+                    @if (Model.Applications.Count == 0) { <p class="small">Bạn chưa gửi hồ sơ ứng tuyển.</p> }
+                    @foreach (var item in Model.Applications)
+                    {
+                        <a class="rc-link @(current?.Id == item.Id ? "current" : "")" href="/ung-tuyen?id=@item.Id">
+                            <strong>@item.Category?.Name · @item.Level</strong>
+                            <small>#@item.Id · @TeacherApplication.Labels[item.Status]</small>
+                        </a>
+                    }
+                    @if (current != null)
+                    {
+                        <a href="/ung-tuyen?newCv=true" class="btn btn-outline-primary mt-2">Gửi CV mới</a>
+                    }
+                    <p class="small text-secondary mb-0 mt-3">Mỗi ngôn ngữ chỉ có một hồ sơ đang xử lý. Bạn có thể gửi lại nếu hồ sơ không được duyệt.</p>
+                </div>
+            </aside>
+            <div class="col-lg-8">
+                @if (TempData["ExamError"] is string message)
+                {
+                    <div class="alert alert-warning" role="alert">@message</div>
+                }
+                @if (current == null)
+                {
+                    <partial name="_Apply" model="Model" />
+                }
+                else if (exam?.Open == true)
+                {
+                    <partial name="_Exam" model="exam" />
+                }
+                else
+                {
+                    <article class="rc-card">
+                        <partial name="_Summary" model="current" />
+                        @if (current.Status == "submitted")
+                        {
+                            <p class="alert alert-success mt-4 mb-0">Đã nhận hồ sơ. Trung tâm sẽ đối chiếu CV và giao bài kiểm tra tại đây.</p>
+                        }
+                        @if (exam != null && exam.Status != "superseded")
+                        {
+                            <hr />
+                            <h3 class="h5">Bài kiểm tra · @exam.Category?.Name @exam.Level</h3>
+                            @if (exam.Status == "assigned")
+                            {
+                                <p>Bạn có 60 phút từ lúc mở đề để trả lời @exam.Total câu trắc nghiệm và 2 bài tự luận. Bài làm sẽ được lưu nháp tự động khi có kết nối.</p>
+                                <form method="post" action="/ung-tuyen/@current.Id/bat-dau">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="assessmentId" value="@exam.Id" />
+                                    <button class="btn btn-primary" type="submit">Bắt đầu bài kiểm tra</button>
+                                </form>
+                            }
+                            else if (exam.SubmittedAt != null)
+                            {
+                                <p>Đã nộp · Trắc nghiệm đúng @exam.Score/@exam.Total câu.</p>
+                                @if (current.LanguageUse == null) { <p>Trung tâm sẽ chấm bài tự luận và phản hồi tại đây.</p> }
+                            }
+                            else
+                            {
+                                <p class="alert alert-warning">Đã hết giờ. <a href="/lien-he">Liên hệ trung tâm</a> để được giao lại đề.</p>
+                            }
+                        }
+                        @if (current.Feedback.Length > 0)
+                        {
+                            <hr />
+                            <h3 class="h5">Phản hồi từ trung tâm</h3>
+                            <p class="rc-text">@current.Feedback</p>
+                            @if (current.LanguageUse != null && exam != null)
+                            {
+                                <strong>Tổng điểm @(exam.AutoPoints + current.LanguageUse + current.LessonPlanning + current.FeedbackSkill)/100</strong>
+                                <ul class="mb-0">
+                                    <li>Trắc nghiệm @exam.AutoPoints/30</li>
+                                    <li>Diễn đạt ngôn ngữ @current.LanguageUse/20</li>
+                                    <li>Thiết kế bài dạy @current.LessonPlanning/30</li>
+                                    <li>Phản hồi học viên @current.FeedbackSkill/20</li>
+                                </ul>
+                            }
+                        }
+                    </article>
+                }
+            </div>
+        </div>
+    }
+</div>
+@section Scripts { <script src="~/js/recruitment.js" asp-append-version="true"></script> }

@@ -1,0 +1,17 @@
+@model TeacherApplication
+<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+    <span class="rc-state" data-status="@Model.Status">@TeacherApplication.Labels[Model.Status]</span>
+    <small class="text-secondary">Hồ sơ #@Model.Id · @Model.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")</small>
+</div>
+<h2 class="h4">@Model.Name</h2>
+<p class="text-secondary">@Model.Email · @Model.Phone</p>
+<dl class="rc-summary">
+    <dt>Ngôn ngữ và cấp độ</dt><dd>@Model.Category?.Name · @Model.Level</dd>
+    <dt>Kinh nghiệm</dt><dd>@Model.Experience năm giảng dạy</dd>
+    <dt>Bằng cấp, thành tích</dt><dd>@Model.Qualifications</dd>
+    @if (Model.CoverLetter.Length > 0)
+    {
+        <dt>Thư giới thiệu</dt><dd>@Model.CoverLetter</dd>
+    }
+</dl>
+<a class="btn btn-outline-primary" href="/ung-tuyen/@Model.Id/cv" download>Tải CV · @Model.FileName</a>

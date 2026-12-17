@@ -1,0 +1,103 @@
+@using VinhLanguages.Utilities
+@inject VinhLanguages.Services.TuitionService Tuition
+@model VinhLanguages.Controllers.CourseDetails
+@{
+    var course = Model.Course;
+    ViewData["Title"] = course.Name;
+    var images = course.Images.Select(i => i.Url).Prepend(course.Image)
+        .Where(i => !string.IsNullOrWhiteSpace(i)).Distinct().DefaultIfEmpty("/images/basics.jpg").ToList();
+    var available = Model.Classes.Any(c => c.Available > 0);
+}
+<div class="container vl-section vl-detail">
+    <a href="/khoa-hoc" class="vl-more">← Tất cả khóa học</a>
+    <section class="vl-course-top">
+        <div class="vl-gallery">
+            <img id="vl-course-cover" class="vl-img" src="@images[0]" alt="@course.Name" />
+            @if (images.Count > 1)
+            {
+                <div class="vl-thumbs" role="group" aria-label="Hình ảnh khóa học">
+                    @for (var i = 0; i < images.Count; i++)
+                    {
+                        <button aria-label="Xem ảnh @(i + 1)" type="button" aria-pressed="@(i == 0 ? "true" : "false")"><img src="@images[i]" alt="" /></button>
+                    }
+                </div>
+                <script>
+                    const thumbnails = document.querySelectorAll('.vl-thumbs button');
+                    thumbnails.forEach(button => button.addEventListener('click', () => {
+                        document.getElementById('vl-course-cover').src = button.querySelector('img').src;
+                        thumbnails.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+                    }));
+                </script>
+            }
+        </div>
+        <div>
+            <a class="vl-tag" href="/khoa-hoc?language=@course.Category?.Code">@course.Category?.Name</a>
+            <h1>@course.Name</h1>
+            <p>@(Tuition.Live && course.Id == 100
+                ? course.Description.Replace("Học phí minh họa cho bản thực hành.", "").Trim()
+                : course.Description)</p>
+            <dl class="vl-info">
+                <div><dt>Cấp độ</dt><dd>@course.Level</dd></div>
+                <div><dt>Thời lượng</dt><dd>@course.Duration tuần · @course.Lessons buổi</dd></div>
+                <div><dt>Giáo viên</dt><dd>@course.Teacher?.Name</dd></div>
+                <div><dt>Học phí</dt><dd><strong>@Function.Money(course.Tuition)</strong></dd></div>
+            </dl>
+            @if (Tuition.Live && course.Tuition > 0)
+            {
+                <p class="alert alert-warning py-2 vl-live-note">
+                    <strong>Thanh toán thật qua payOS.</strong>
+                    Sau khi đăng ký, bạn sẽ nhận mã QR. Chỉ xác nhận chuyển tiền khi đã kiểm tra người nhận và học phí.
+                </p>
+            }
+            <div class="vl-actions">
+                @if (available)
+                {
+                    <a class="vl-btn" href="#lop-hoc">Chọn lớp đăng ký ↓</a>
+                }
+                else
+                {
+                    <a class="vl-btn" href="/lien-he">Đăng ký tư vấn</a>
+                }
+                <a class="vl-more" href="#phan-hoi">Xem đánh giá ↓</a>
+                <a class="vl-more" href="/kiem-tra?language=@course.Category?.Code">Kiểm tra trình độ →</a>
+            </div>
+        </div>
+    </section>
+    @if (!string.IsNullOrWhiteSpace(course.Details))
+    {
+        <section class="vl-rich">
+            <h2>Nội dung khóa học</h2>
+            @* The admin editor sanitizes HTML before storage. Only that field supports rich text. *@
+            @Html.Raw(course.Details)
+        </section>
+    }
+    <section id="lop-hoc">
+        <div class="vl-section-head">
+            <h2>Lớp sắp khai giảng</h2>
+            <a class="vl-more" href="/lich-khai-giang?language=@course.Category?.Code">Lịch học @course.Category?.Name →</a>
+        </div>
+        @foreach (var option in Model.Classes)
+        {
+            <div class="vl-class-row">
+                <div><strong>@option.Name</strong><small>@option.Teacher</small></div>
+                <div>@option.Schedule<small>@option.Campus · Phòng @option.Room</small></div>
+                <div><time datetime="@option.StartDate.ToString("yyyy-MM-dd")">@option.StartDate.ToString("dd/MM/yyyy")</time><small>Còn @Math.Max(option.Available, 0) chỗ</small></div>
+                @if (option.Available > 0)
+                {
+                    <a class="vl-btn" href="/dang-ky?classId=@option.Id" aria-label="Đăng ký lớp @option.Name">Đăng ký ↗</a>
+                }
+                else
+                {
+                    <span>Đã đủ chỗ</span>
+                }
+            </div>
+        }
+        @if (!available)
+        {
+            <p>Chưa có lớp còn chỗ. <a class="vl-more" href="/lien-he">Liên hệ để nhận lịch mới</a></p>
+        }
+    </section>
+    @await Component.InvokeAsync("Review", new { courseId = course.Id })
+    <h2 class="mb-4">Khóa học liên quan</h2>
+    @await Component.InvokeAsync("Course", new { group = "related", relatedId = course.Id, categoryId = course.CategoryId })
+</div>

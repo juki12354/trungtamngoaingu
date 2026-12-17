@@ -1,0 +1,81 @@
+.home-hero {background:var(--paper)}
+.home-hero .vl-intro {padding-block:clamp(68px,6.6vw,100px) clamp(74px,6.5vw,108px);gap:clamp(52px,6vw,96px)}
+.home-hero .vl-hero-label {font-size:12px;font-weight:600;letter-spacing:.14em}
+.home-hero h1 {font-size:clamp(46px,4.75vw,73px);font-weight:600;line-height:1.18;letter-spacing:-.055em}
+.home-hero h1 em {color:var(--leaf)}
+.home-hero h1 svg {stroke:#f1b843}
+.home-hero .vl-intro p {font-size:clamp(16px,1.28vw,18px);max-width:43ch;margin-bottom:1.75rem}
+.home-hero .vl-btn {border-radius:999px;min-height:54px;font-size:15px;font-weight:550;padding:13px 22px}
+.home-hero .vl-btn .vl-icon {width:19px;height:19px}
+.home-hero .vl-cover {aspect-ratio:1.25;border-radius:108px 18px 108px 18px;object-position:center 58%}
+.home-hero .vl-hello {right:4%;background:var(--honey);font-weight:600;letter-spacing:-.04em;gap:8px}
+.home-hero .home-orbit {display:grid;place-items:center;position:absolute;left:-4%;top:9%;background:#dfeca8;color:var(--forest);
+  width:clamp(56px,5vw,74px);aspect-ratio:1;border-radius:50%;transform:rotate(-16deg)}
+.home-orbit .vl-icon {width:56%;height:56%;stroke-width:1.5}
+.home-hero .vl-mentors {bottom:-6%;left:-5%;border-radius:16px;padding:14px 18px;box-shadow:0 12px 24px -8px #123f312d}
+.home-hero .mentor-link {flex-direction:column;font-size:12px;font-weight:400;color:var(--quiet)}
+.mentor-link strong {font-size:15px;font-weight:600;color:var(--forest)}
+.home-hero .vl-mentors .vl-icon {color:var(--leaf)}
+.home-hero .vl-numbers {display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:24px;padding-block:24px}
+.home-hero .vl-numbers a {display:flex;align-items:center;gap:12px;color:var(--quiet);font-size:15px}
+.home-hero .vl-numbers a:hover {color:var(--leaf)}
+.home-hero .vl-numbers .vl-icon {width:24px;height:24px;color:var(--leaf)}
+.home-hero .vl-numbers span {display:flex;align-items:center;gap:10px;white-space:nowrap}
+.home-hero .vl-numbers .vl-more {color:var(--leaf);font-weight:550;gap:10px}
+@media(min-width:768px){
+ .home-hero .vl-numbers {padding-right:clamp(12px, calc(850px - 50vw), 168px)}
+}
+.home-hero .vl-more .vl-icon {width:19px;height:19px}
+.home-hero .vl-numbers strong {font-size:clamp(24px,2.25vw,34px);line-height:1.3;color:var(--forest)}
+.home-advice {background:var(--forest);color:#fff}
+.home-advice .container {display:flex;gap:36px;align-items:center;justify-content:space-between;padding-block:52px}
+.home-advice h2 {font-size:clamp(28px,3vw,42px);letter-spacing:-.045em;margin:.5rem 0 1rem}
+.home-advice p {color:#dbece1;margin:0}
+.home-eyebrow {text-transform:uppercase;color:#dfeca8;font-size:12px;letter-spacing:.11em;font-weight:600}
+.home-actions {display:grid;gap:12px;flex-shrink:0}
+.home-actions a {display:flex;gap:12px;justify-content:center;align-items:center;color:#fff;text-decoration:none;font-size:15px;font-weight:550;padding:8px 18px}
+.home-actions a:first-child {background:var(--honey);color:var(--forest);border-radius:32px;padding:14px 24px}
+.home-actions a:hover {text-decoration:underline}
+.vl-public .vl-band {background:#f7f9f4}
+.vl-public .vl-section-head h2 {letter-spacing:-.045em}
+@media (min-width:768px) and (max-width:1199px){
+ .home-hero .container {max-width:none;width:94%}
+ .home-hero .vl-intro {gap:42px}
+ .home-hero h1 {font-size:clamp(34px,4.75vw,56px)}
+ .home-hero .vl-btn {min-height:46px;padding:10px 13px;font-size:13px;gap:6px}
+ .home-hero .vl-actions {gap:9px}
+ .home-hero .vl-cover {aspect-ratio:1.08;border-radius:80px 16px}
+ .home-hero .vl-numbers {gap:16px;padding-right:60px}
+ .home-hero .vl-numbers a,.home-hero .vl-numbers span {gap:7px;font-size:14px}
+}
+@media (min-width:768px) and (max-width:940px){
+ .home-hero .vl-intro {grid-template-columns:1.2fr 1fr}
+ .home-hero .vl-intro p {font-size:15px}
+ .home-hero .vl-cover {aspect-ratio:.95}
+ .home-hero .vl-mentors {gap:9px;padding:10px 13px;left:-2%}
+ .home-hero .vl-numbers .vl-icon:first-child {display:none}
+ .home-hero .vl-btn {font-size:12px;padding-inline:10px}
+ .home-hero .vl-btn .vl-icon {width:16px;height:16px}
+}
+@media(max-width:767px){
+ .home-hero .vl-intro {padding-block:44px 56px;gap:48px}
+ .home-hero h1 {font-size:clamp(33px,9.35vw,52px)}
+ .home-hero .vl-intro p {font-size:15px;margin-bottom:20px}
+ .home-hero .vl-actions {gap:10px}
+ .home-hero .vl-hero-label {font-size:11px}
+ .home-hero .vl-cover {aspect-ratio:1.45;border-radius:60px 14px}
+ .home-hero .home-orbit {width:45px;left:-2%;top:12%}
+ .home-hero .vl-mentors {left:4%;bottom:-9%;padding:10px 14px;gap:10px}
+ .home-hero .mentor-link {font-size:11px}
+ .home-hero .mentor-link strong {font-size:13px}
+ .home-hero .vl-numbers {grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 52px 20px 12px;gap:4px}
+ .home-hero .vl-numbers a {justify-content:center}
+ .home-hero .vl-numbers span {flex-direction:column;gap:4px;font-size:13px}
+ .home-hero .vl-numbers a:not(.vl-more) .vl-icon {display:none}
+ .home-hero .vl-numbers .vl-more {grid-column:1/-1;font-size:14px;margin:12px -40px 0 0}
+ .home-advice .container {flex-direction:column;align-items:start;gap:22px;padding-block:36px}
+ .home-actions {width:100%;gap:8px}
+ .vl-public .vl-hero .vl-actions .vl-btn {font-size:12px;gap:5px;padding:11px 9px}
+ .home-hero .vl-btn .vl-icon {width:16px;height:16px}
+}
+@media(max-width:370px){.vl-public .vl-hero .vl-actions .vl-btn {flex-basis:100%;font-size:14px}}

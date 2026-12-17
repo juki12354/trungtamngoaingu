@@ -1,0 +1,44 @@
+@model IReadOnlyList<VinhLanguages.Models.Contact>
+@{
+    ViewData["Title"] = "Liên hệ";
+    bool unread = ViewBag.Unread;
+}
+<div class="d-flex align-items-center flex-wrap gap-3 justify-content-between mb-4">
+    <h1 class="h3 mb-0">Liên hệ <span class="badge text-bg-light">@Model.Count</span></h1>
+    <div class="btn-group">
+        <a class="btn @(unread ? "btn-outline-success" : "btn-success")" asp-action="Index">Tất cả</a>
+        <a class="btn @(unread ? "btn-success" : "btn-outline-success")" asp-action="Index" asp-route-unread="true">Chưa đọc</a>
+    </div>
+</div>
+@if (TempData["ContactNotice"] is string message)
+{
+    <p role="status" class="alert alert-success">@message</p>
+}
+@if (Model.Count == 0)
+{
+    <p class="alert alert-light">Không có liên hệ nào trong mục này.</p>
+}
+@foreach (var contact in Model)
+{
+    <article class="card border-0 shadow-sm mb-3 text-break">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-baseline">
+                <h2 class="h5">@(string.IsNullOrEmpty(contact.Subject) ? "Lời nhắn từ " + contact.FullName : contact.Subject)</h2>
+                <small class="text-secondary">#@contact.Id · @contact.CreatedAt.AddHours(7).ToString("HH:mm dd/MM/yyyy")</small>
+            </div>
+            <p>@contact.FullName · <a href="tel:@contact.Phone">@contact.Phone</a> · <a href="mailto:@contact.Email">@contact.Email</a></p>
+            <p style="white-space:pre-wrap">@contact.Message</p>
+            @if (contact.IsRead)
+            {
+                <span class="badge text-bg-light">Đã đọc</span>
+            }
+            else
+            {
+                <form asp-action="MarkRead" asp-route-id="@contact.Id" method="post">
+                    <input type="hidden" name="unread" value="@unread.ToString()" />
+                    <button type="submit" class="btn btn-outline-success btn-sm">Đánh dấu đã đọc</button>
+                </form>
+            }
+        </div>
+    </article>
+}

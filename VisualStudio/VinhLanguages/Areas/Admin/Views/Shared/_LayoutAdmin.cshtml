@@ -1,0 +1,124 @@
+@{
+    var displayName = User.Identity?.Name ?? "Quản trị";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .TakeLast(2).Select(word => word[0])).ToUpperInvariant();
+    (string Group, string Path, string Label, string Icon)[] links = [
+        ("Bảng điều khiển", "/Admin", "Tổng quan", "dashboard"),
+        ("Quản lý đào tạo", "/Admin/Courses", "Khóa học", "book"),
+        ("Quản lý đào tạo", "/Admin/Classes", "Lớp học", "calendar"),
+        ("Quản lý đào tạo", "/Admin/Enrollments", "Đăng ký học", "list"),
+        ("Quản lý đào tạo", "/Admin/Payments", "Học phí", "wallet"),
+        ("Nhân sự và tư vấn", "/Admin/Recruitment", "Tuyển dụng", "case"),
+        ("Nhân sự và tư vấn", "/Admin/Contacts", "Liên hệ", "mail"),
+        ("Nội dung website", "/Admin/Menus", "Menu điều hướng", "menu"),
+        ("Nội dung website", "/Admin/file-manager", "Thư viện ảnh", "image")
+    ];
+    var current = links.Skip(1).FirstOrDefault(item => Context.Request.Path.StartsWithSegments(item.Path), links[0]);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewData["Title"] · Quản trị Vinh Languages</title>
+    <link rel="icon" href="/favicon.svg">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/recruitment.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/admin/editor.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required:false)
+</head>
+<body class="school-admin" data-admin-page="@current.Icon">
+    <a class="a-skip" href="#admin-content">Đến nội dung chính</a>
+    <svg class="a-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="a-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v5q6 5 12 0v-5M22 9v7"/></symbol>
+        <symbol id="a-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+        <symbol id="a-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+        <symbol id="a-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h.2m4.8 0h.2m4.8 0h.2M7 17.5h.2m4.8 0h.2"/></symbol>
+        <symbol id="a-list" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="5" rx="1.5"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 12h8m-8 4h5"/></symbol>
+        <symbol id="a-wallet" viewBox="0 0 24 24"><path d="M19 7V4H5a2 2 0 0 0 0 4h16v12H5a2 2 0 0 1-2-2V6m18 6h-5a2 2 0 0 0 0 4h5"/></symbol>
+        <symbol id="a-case" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7V4h8v3M2 12q10 4 20 0M12 13v2"/></symbol>
+        <symbol id="a-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+        <symbol id="a-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+        <symbol id="a-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.8"/><path d="m4 20 6-6 3 3 4-6 4 5"/></symbol>
+        <symbol id="a-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+        <symbol id="a-person" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20q0-5 7-5t7 5M16 4a4 4 0 0 1 0 8m2 3q4 1 4 5"/></symbol>
+        <symbol id="a-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+        <symbol id="a-external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+        <symbol id="a-forward" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+        <symbol id="a-exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m0-8h11m-5-5 5 5-5 5"/></symbol>
+        <symbol id="a-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5zM8.5 12l2.5 2.5 5-5"/></symbol>
+        <symbol id="a-bell" viewBox="0 0 24 24"><path d="M4 17h16c-2-3-2-5-2-8A6 6 0 0 0 6 9c0 3 0 5-2 8Zm6 3q2 2 4 0"/></symbol>
+        <symbol id="a-building" viewBox="0 0 24 24"><path d="M5 21V3h14v18M2 21h20M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5"/></symbol>
+    </svg>
+    <header class="a-bar">
+        <div class="a-brand-wrap">
+            <a class="a-brand" href="/Admin" aria-label="Tổng quan Vinh Languages">
+                <span class="a-mark"><svg aria-hidden="true"><use href="#a-cap"/></svg></span>
+                <span>Vinh Languages<small>Quản trị trung tâm</small></span>
+            </a>
+            <button type="button" class="a-icon" id="admin-toggle" aria-label="Mở menu quản trị" aria-controls="admin-nav" aria-expanded="true">
+                <svg aria-hidden="true"><use href="#a-menu"/></svg>
+            </button>
+        </div>
+        <div class="a-tools">
+            <div role="search" class="a-search">
+                <svg aria-hidden="true"><use href="#a-search"/></svg>
+                <input id="admin-search" type="search" aria-label="Tìm chức năng quản trị" placeholder="Tìm chức năng..." autocomplete="off" aria-controls="admin-results"/>
+                <div id="admin-results" aria-label="Kết quả tìm chức năng" role="region" hidden></div>
+            </div>
+            <a class="a-website" href="/" title="Xem website" aria-label="Xem website">
+                <svg aria-hidden="true"><use href="#a-external"/></svg><span>Xem website</span>
+            </a>
+            <a class="a-icon a-bell" href="/Admin/Enrollments?status=Pending" title="Đăng ký chờ duyệt" aria-label="Đăng ký chờ duyệt">
+                <svg aria-hidden="true"><use href="#a-bell"/></svg>
+            </a>
+            <div class="a-user">
+                <span class="a-avatar" aria-hidden="true">@initials</span>
+                <div><strong>@displayName</strong><small>Quản trị viên</small></div>
+            </div>
+            <form action="/dang-xuat" method="post">@Html.AntiForgeryToken()
+                <button type="submit" class="a-icon a-logout" title="Đăng xuất" aria-label="Đăng xuất">
+                    <svg aria-hidden="true"><use href="#a-exit"/></svg>
+                </button>
+            </form>
+        </div>
+    </header>
+    <aside class="a-side" id="admin-nav">
+        <nav aria-label="Quản trị">
+            @foreach (var group in links.GroupBy(l=>l.Group))
+            {
+                <h2>@group.Key</h2>
+                @foreach (var item in group)
+                {
+                    <a href="@item.Path" title="@item.Label" aria-label="@item.Label" aria-current="@(item.Path == current.Path ? "page" : null)">
+                        <svg aria-hidden="true"><use href="#a-@item.Icon"/></svg>
+                        <span>@item.Label</span>
+                    </a>
+                }
+            }
+        </nav>
+        <div class="a-side-note">
+            <svg aria-hidden="true"><use href="#a-shield"/></svg>
+            <span>Vinh Languages<small>Hệ thống quản lý đào tạo</small></span>
+        </div>
+    </aside>
+    <button type="button" class="a-overlay" aria-label="Đóng menu quản trị" tabindex="-1"></button>
+    <div class="admin-work">
+        <main id="admin-content" tabindex="-1">
+            <nav class="a-crumbs" aria-label="Đường dẫn">
+                <a href="/Admin"><svg aria-hidden="true"><use href="#a-dashboard"/></svg>Quản trị</a>
+                <svg aria-hidden="true"><use href="#a-forward"/></svg>
+                <span aria-current="page">@current.Label</span>
+            </nav>
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin-shell.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts",required:false)
+</body>
+</html>

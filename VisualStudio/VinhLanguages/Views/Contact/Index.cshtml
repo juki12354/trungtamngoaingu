@@ -1,0 +1,79 @@
+@model VinhLanguages.ViewModels.ContactInput
+@{
+    ViewData["Title"] = "Liên hệ";
+}
+<div class="contact-surface">
+<div class="container vl-account">
+    <div class="vl-two">
+        <section class="vl-intro">
+            <p class="vl-kicker">Liên hệ</p>
+            <h1>Ghé thăm <em>Vinh Languages</em></h1>
+            <p>Trung tâm mở cửa từ 08:00 đến 21:00 mỗi ngày.</p>
+            <dl class="vl-locations">
+                <dt><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#MapPin"></use></svg> Cơ sở Lê Lợi</dt>
+                <dd><a href="https://www.google.com/maps/search/?api=1&amp;query=28+Le+Loi+Vinh+Nghe+An" target="_blank" rel="noopener noreferrer">28 Lê Lợi, TP. Vinh, Nghệ An ↗</a></dd>
+                <dt><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#MapPin"></use></svg> Cơ sở Nguyễn Văn Cừ</dt>
+                <dd><a href="https://www.google.com/maps/search/?api=1&amp;query=86+Nguyen+Van+Cu+Vinh+Nghe+An" target="_blank" rel="noopener noreferrer">86 Nguyễn Văn Cừ, TP. Vinh, Nghệ An ↗</a></dd>
+                <dt><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Headphones"></use></svg> Điện thoại và email</dt>
+                <dd><a href="tel:02383888899">0238 3 888 899</a> · <a href="mailto:hello@vinhenglish.example">hello@vinhenglish.example</a></dd>
+            </dl>
+            <small>Thông tin liên hệ minh họa cho đồ án.</small>
+        </section>
+        <form class="vl-panel" id="contact-form" asp-action="Create" method="post">
+            <h2>Gửi lời nhắn</h2>
+            @if (TempData["ContactNotice"] is string message)
+            {
+                <p class="alert alert-success" role="status">@message</p>
+            }
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+            <label asp-for="FullName"></label>
+            <input asp-for="FullName" autocomplete="name" class="form-control" placeholder="Nhập họ và tên của bạn" required />
+            <span asp-validation-for="FullName"></span>
+            <div class="row gx-3">
+                <div class="col-md-6">
+                    <label asp-for="Phone"></label>
+                    <input asp-for="Phone" type="tel" autocomplete="tel" class="form-control" required />
+                    <span asp-validation-for="Phone"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" type="email" autocomplete="email" class="form-control" required />
+                    <span asp-validation-for="Email"></span>
+                </div>
+            </div>
+            <label asp-for="Subject">Chủ đề (tùy chọn)</label>
+            <input asp-for="Subject" class="form-control" placeholder="Tư vấn lớp tiếng Hàn" />
+            <span asp-validation-for="Subject"></span>
+            <label asp-for="Message"></label>
+            <textarea asp-for="Message" class="form-control" rows="4" placeholder="Bạn muốn học ngôn ngữ nào và vào khung giờ nào?" required></textarea>
+            <span asp-validation-for="Message"></span>
+            <button type="submit" class="vl-submit">Gửi liên hệ</button>
+            <div id="contact-feedback" role="status" aria-live="polite"></div>
+        </form>
+    </div>
+</div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            const form = $("#contact-form"), submit = form.find("button[type=submit]");
+            const feedback = $("#contact-feedback");
+            function notify(ok, message) {
+                feedback.attr("class", "alert mt-3 mb-0 " + (ok ? "alert-success" : "alert-danger")).text(message);
+            }
+            form.on("submit", function (event) {
+                event.preventDefault();
+                if (!form.valid() || submit.prop("disabled")) return;
+                submit.prop("disabled", true).text("Đang gửi…");
+                $.ajax({ url: this.action, method: "POST", data: form.serialize(), dataType: "json" })
+                    .done(data => {
+                        if (data.status) this.reset();
+                        notify(data.status, data.message);
+                    })
+                    .fail(xhr => notify(false, xhr.responseJSON?.message || "Chưa gửi được liên hệ. Hãy tải lại trang và thử lại."))
+                    .always(() => submit.prop("disabled", false).text("Gửi liên hệ"));
+            });
+        });
+    </script>
+}

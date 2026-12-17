@@ -1,0 +1,51 @@
+@model List<Payment>
+@{
+    ViewData["Title"] = "Quản lý học phí";
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var filters = new Dictionary<string,string>{["Pending"]="Chờ thanh toán",["Paid"]="Đã thanh toán",["Review"]="Cần đối soát",["Cancelled"]="Đã hủy"};
+}
+<h1>Học phí</h1>
+<p>Đang dùng <strong>@(ViewBag.Live ? "payOS" : ViewBag.Demo ? "mô phỏng trên máy" : "chế độ tắt thu trực tuyến")</strong>. Thực thu theo bộ lọc <strong>@(((long)ViewBag.Paid).ToString("N0", vi)) ₫</strong>.</p>
+@if (TempData["PaymentNotice"] is string notice) { <p class="alert alert-info" role="status">@notice</p> }
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5"><input type="search" class="form-control" name="q" value="@ViewBag.Search" placeholder="Tên, email hoặc mã đơn" aria-label="Tìm đơn" /></div>
+    <div class="col-md-3"><select name="status" class="form-select" aria-label="Trạng thái">
+        <option value="">Mọi trạng thái</option>
+        @foreach (var pair in filters) { <option value="@pair.Key" selected="@(ViewBag.Filter == pair.Key)">@pair.Value</option> }
+    </select></div>
+    <div class="col-auto"><button class="btn btn-primary">Lọc đơn</button> <a href="/Admin/Payments" class="btn btn-outline-secondary">Xem tất cả</a></div>
+</form>
+@if (Model.Count == 0) { <p>Chưa có giao dịch phù hợp.</p> }
+else
+{
+    <div class="table-responsive rounded bg-white">
+        <table class="table align-middle">
+            <thead><tr><th>Đơn học phí</th><th>Học viên</th><th>Đăng ký</th><th>Học phí</th><th>Trạng thái</th><th>Đối soát</th></tr></thead>
+            <tbody>
+            @foreach (var bill in Model)
+            {
+                var row = bill.Enrollment!;
+                <tr>
+                    <td>#@bill.OrderCode<br/><small>@bill.CreatedAt.AddHours(7).ToString("HH:mm dd/MM/yyyy")</small></td>
+                    <td>@row.FullName<br/><small class="text-break">@row.Email</small></td>
+                    <td><a asp-controller="Enrollments" asp-action="Index" asp-route-q="@row.Email">#@row.Id · @row.Class!.Name</a></td>
+                    <td class="text-nowrap">@bill.Amount.ToString("N0", vi) ₫<br/><small>@(bill.IsDemo ? "Mô phỏng" : "payOS")</small></td>
+                    <td><strong>@bill.Label</strong><br/><small>@(bill.PaidAt?.AddHours(7).ToString("HH:mm dd/MM/yyyy"))</small></td>
+                    <td>
+                        @if (ViewBag.Live && !bill.IsDemo && (bill.Status == "Pending" || bill.Status == "Review"))
+                        {
+                            <form method="post" asp-action="Sync" asp-route-id="@bill.Id"><button class="btn btn-sm btn-outline-primary">Kiểm tra payOS</button></form>
+                        }
+                        else { <small class="text-break">@(bill.Reference ?? "—")</small> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Các trang giao dịch" class="d-flex gap-2 flex-wrap">
+        @for (int i=1; i<=ViewBag.Pages; i++) {
+            <a class="btn btn-sm @(ViewBag.Page == i ? "btn-primary" : "btn-outline-primary")" asp-action="Index" asp-route-page="@i" asp-route-status="@ViewBag.Filter" asp-route-enrollmentId="@ViewBag.EnrollmentId" asp-route-q="@ViewBag.Search">@i</a>
+        }
+    </nav>
+}

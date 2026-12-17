@@ -1,0 +1,48 @@
+@model VinhLanguages.Controllers.ScorePage
+@using VinhLanguages.Utilities
+@{
+    ViewData["Title"] = "Kết quả kiểm tra";
+}
+<section class="container vl-section vl-result">
+    <header>
+        <span class="vl-tag">Kết quả kiểm tra · @Model.Language</span>
+        <h1>@Model.Score/@Model.Total câu đúng</h1>
+        <p>Trình độ gợi ý <strong>@Model.Level</strong></p>
+        <p>Kết quả giúp bạn chọn lớp, không thay thế chứng chỉ ngoại ngữ.</p>
+        <a class="vl-more" href="/kiem-tra">Làm bài khác →</a>
+    </header>
+    @if (Model.Course is Course c)
+    {
+        var slots = c.Classes.Where(s => s.Enrollments.Count < s.Capacity).OrderBy(s => s.StartDate).ToList();
+        <article>
+            <span class="vl-tag">Khóa học phù hợp</span>
+            <h2>@c.Name</h2>
+            <p>@c.Lessons buổi · @c.Duration tuần · @Function.Money(c.Tuition)</p>
+            <a class="vl-more" href="@Function.CourseLink(c)">Xem chi tiết khóa học →</a>
+            <h3>Các lớp còn chỗ</h3>
+            @foreach (var slot in slots)
+            {
+                <div class="vl-result-class">
+                    <div>
+                        <strong>@slot.Schedule</strong>
+                        <small>Khai giảng @slot.StartDate.ToString("dd/MM/yyyy") · @slot.Campus</small>
+                        <small>@slot.Name · Còn @(slot.Capacity - slot.Enrollments.Count) chỗ</small>
+                    </div>
+                    <a href="/dang-ky?classId=@slot.Id" class="vl-btn" aria-label="Đăng ký lớp @slot.Name">Đăng ký lớp</a>
+                </div>
+            }
+            @if (slots.Count == 0)
+            {
+                <p>Chưa có lớp phù hợp còn chỗ. <a class="vl-more" href="/lien-he">Nhận tư vấn xếp lớp</a></p>
+            }
+        </article>
+    }
+    else
+    {
+        <article>
+            <h2>Tư vấn xếp lớp</h2>
+            <p>Trung tâm sẽ giúp bạn chọn lớp theo trình độ hiện tại.</p>
+            <a href="/lien-he" class="vl-btn">Gửi yêu cầu</a>
+        </article>
+    }
+</section>

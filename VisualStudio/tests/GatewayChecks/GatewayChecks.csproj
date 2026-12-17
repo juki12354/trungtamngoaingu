@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="System.Net.Http.Json" />
+    <!-- Link the exact production gateway without loading the database or the web app. -->
+    <Compile Include="../../VinhLanguages/Services/PayOsGateway.cs" Link="PayOsGateway.cs" />
+  </ItemGroup>
+</Project>

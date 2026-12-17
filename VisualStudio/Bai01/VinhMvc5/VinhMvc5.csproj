@@ -1,0 +1,53 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <ProjectGuid>{E478BD5A-BEF9-4E7C-BE39-E4EB302E7B11}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <RootNamespace>VinhMvc5</RootNamespace>
+    <AssemblyName>VinhMvc5</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <OutputPath>bin\</OutputPath>
+    <DebugSymbols Condition="'$(Configuration)' == 'Debug'">true</DebugSymbols>
+    <UseIISExpress>true</UseIISExpress>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Content Include="Web.config" />
+    <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.3.0" />
+    <Reference Include="System.Web.Mvc"><HintPath>$(NuGetPackageRoot)microsoft.aspnet.mvc\5.3.0\lib\net45\System.Web.Mvc.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="System.Web.Razor"><HintPath>$(NuGetPackageRoot)microsoft.aspnet.razor\3.3.0\lib\net45\System.Web.Razor.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="System.Web.Helpers"><HintPath>$(NuGetPackageRoot)microsoft.aspnet.webpages\3.3.0\lib\net45\System.Web.Helpers.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="System.Web.WebPages"><HintPath>$(NuGetPackageRoot)microsoft.aspnet.webpages\3.3.0\lib\net45\System.Web.WebPages.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="System.Web.WebPages.Deployment"><HintPath>$(NuGetPackageRoot)microsoft.aspnet.webpages\3.3.0\lib\net45\System.Web.WebPages.Deployment.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="System.Web.WebPages.Razor"><HintPath>$(NuGetPackageRoot)microsoft.aspnet.webpages\3.3.0\lib\net45\System.Web.WebPages.Razor.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="Microsoft.Web.Infrastructure"><HintPath>$(NuGetPackageRoot)microsoft.web.infrastructure\1.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath><Private>True</Private></Reference>
+    <Content Include="Global.asax" />
+    <Compile Include="Global.asax.cs"><DependentUpon>Global.asax</DependentUpon></Compile>
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Models\Course.cs" />
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\Home\Index.cshtml" />
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\WebApplications\Microsoft.WebApplication.targets" />
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>False</AutoAssignPort>
+          <DevelopmentServerPort>53482</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:53482/</IISUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+</Project>

@@ -1,0 +1,64 @@
+@model VinhLanguages.ViewModels.LoginInput
+@{
+    var next = Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl ?? "" : "";
+    var path = new PathString(next.StartsWith('/') ? next.Split('?')[0] : "/");
+    var admin = path.StartsWithSegments("/Admin");
+    var mode = admin ? "admin" : path.StartsWithSegments("/ung-tuyen") ? "candidate" :
+        path.StartsWithSegments("/hoc-phi") ? "tuition" : "student";
+    ViewData["Title"] = admin ? "Đăng nhập quản trị" : "Đăng nhập";
+}
+<div class="access-page">
+    <div class="container access-grid">
+        <partial name="_Welcome" model="mode" />
+        <form class="access-form" asp-action="Login" method="post" data-access-form>
+            <h2>Đăng nhập</h2>
+            <nav class="access-modes" aria-label="Chọn cổng đăng nhập">
+                <a asp-action="Login" asp-route-returnUrl="@(admin ? null : Model.ReturnUrl)" aria-current="@(!admin ? "page" : null)">
+                    <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#GraduationCap"></use></svg> @(mode == "candidate" ? "Ứng viên" : "Học viên")
+                </a>
+                <a asp-action="Login" asp-route-returnUrl="@(admin ? Model.ReturnUrl : "/Admin")" aria-current="@(admin ? "page" : null)">
+                    <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ShieldCheck"></use></svg> Quản trị viên
+                </a>
+            </nav>
+            @if (TempData["AccountNotice"] is string message)
+            {
+                <p class="alert alert-success" role="status">@message</p>
+            }
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" role="alert" tabindex="-1"></div>
+            <div class="access-field">
+                <label asp-for="Email">Địa chỉ email</label>
+                <div class="access-input">
+                    <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#Mail"></use></svg>
+                    <input asp-for="Email" type="email" autocomplete="username" placeholder="Nhập email của bạn" maxlength="254" spellcheck="false" autocapitalize="none" required />
+                </div>
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="access-field">
+                <label asp-for="Password"></label>
+                <div class="access-input">
+                    <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#LockKeyhole"></use></svg>
+                    <input asp-for="Password" autocomplete="current-password" placeholder="Nhập mật khẩu" maxlength="128" required />
+                    <partial name="_Reveal" model="@("Password")" />
+                </div>
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div class="access-help">
+                <label hidden><input type="checkbox" data-remember="@(admin ? "staff" : "learner")" /> Ghi nhớ email</label>
+                <a href="/lien-he">Cần hỗ trợ?</a>
+            </div>
+            <button type="submit" class="access-submit"><span>Đăng nhập</span> <svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ArrowRight"></use></svg></button>
+            @if (admin)
+            {
+                <p class="access-bottom"><svg class="vl-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/lib/lucide/icons.svg#ShieldCheck"></use></svg> Dùng tài khoản do trung tâm cấp.</p>
+            }
+            else
+            {
+                <p class="access-bottom">Chưa có tài khoản? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Đăng ký ngay</a></p>
+            }
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

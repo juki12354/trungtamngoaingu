@@ -1,0 +1,158 @@
+/* The public site uses Be Vietnam Pro and the language center's green, cream and gold. */
+.vl-public {
+  --forest:#103f33; --leaf:#11634c; --quiet:#52665d; --paper:#f6f8ef;
+  --honey:#ffcf62; --line:#dfe7dd; --dark:var(--forest); --green:var(--leaf);
+  --bs-link-color-rgb:17,99,76;
+  color:var(--forest); text-rendering:optimizeLegibility;
+}
+.vl-public :is(.vl-hero,.vl-section) { --vl-ink:var(--forest); --vl-green:var(--leaf); --vl-muted:var(--quiet); }
+.vl-public .vl-icon {display:inline-block; width:20px; height:20px; flex:0 0 auto; vertical-align:middle; pointer-events:none}
+.vl-public :is(a,button,input,textarea,select):focus-visible {outline:3px solid #ca9226;outline-offset:3px}
+.vl-public :is(.top-strip,.site-footer){background:var(--forest)}
+.vl-public .top-strip {padding:0; font-size:12px; font-weight:400}
+.vl-public .top-strip .container,.vl-utility,.vl-header .top-strip a,.vl-motto,.vl-nav-actions,.vl-header .plain-link,
+.vl-nav-cta,.vl-mobile-action,.vl-footer-bottom,.vl-public .site-footer a {display:flex;align-items:center}
+.vl-header .container,.site-footer .container { max-width:1320px;width:94%; }
+.vl-public .top-strip .container {justify-content:space-between;min-height:38px;padding-block:5px}
+.vl-utility {gap:clamp(16px,2.25vw,32px)}
+.vl-motto,.vl-header .top-strip a {gap:7px}
+.vl-header .top-strip a:hover {color:var(--honey);text-decoration:none}
+.vl-motto {color:#e0efe5}
+.vl-header .top-strip .vl-wallet {color:#ffdf89;font-weight:550}
+.vl-header .top-strip .vl-icon {width:15px;height:15px}
+.vl-header .top-strip .vl-wallet .vl-icon { width:16px;height:16px }
+.vl-header .site-nav {min-height:82px;padding:0;background:#fff;position:relative;z-index:1030}
+.vl-header .navbar-collapse {min-width:0}
+.vl-header .site-nav .nav-link,.vl-header .plain-link {
+  font-size:clamp(13px,1.06vw,15px);font-weight:500;white-space:nowrap;color:var(--forest);text-underline-offset:8px
+}
+.vl-header .site-nav .nav-link {padding:10px clamp(6px,.78vw,12px)}
+.vl-header .site-nav .nav-link.active,.vl-header .nav-link:hover,.vl-header .plain-link:hover {color:var(--leaf);text-decoration-color:#edb440}
+.vl-header .dropdown .nav-link:first-child {padding-right:1px}
+.vl-header .dropdown .dropdown-toggle {min-height:40px;display:grid;place-items:center}
+.vl-header .dropdown .dropdown-toggle:after {border:solid currentColor; border-width:0 1.5px 1.5px 0; width:7px;height:7px;transform:rotate(45deg);margin:0 2px 4px}
+.vl-header .dropdown-menu {padding:7px;border-radius:12px; min-width:195px}
+.vl-header .dropdown-item {border-radius:7px;color:var(--forest)}
+.vl-header .dropdown-item:hover {background:var(--paper)}
+.vl-header .dropdown-item:active {color:#fff;background:var(--leaf)}
+.vl-public .vl-brand {white-space:nowrap;flex:none;gap:10px;font-size:22px;color:var(--leaf);line-height:1;letter-spacing:-1.15px}
+.vl-public .vl-brand>span>span {font-weight:500}
+.vl-public .vl-brand>span small {font-size:8px;letter-spacing:1.65px;margin-top:6px}
+.vl-public .vl-brand b {position:relative;width:40px;height:40px;border-radius:14px 14px 14px 4px; padding:0 3px 7px 0; font-size:32px; color:white}
+.vl-public .vl-brand b span {top:7px;right:6px;width:7px;height:7px;background:var(--honey);border-radius:50%}
+.vl-nav-actions {gap:clamp(14px,1.5vw,24px)}
+.vl-header .plain-link,.vl-nav-cta,.vl-mobile-action {gap:7px}
+.vl-nav-cta,.vl-mobile-action {background:var(--leaf);color:white;border-radius:999px;padding:12px 19px;font-size:14px;font-weight:550;white-space:nowrap;text-decoration:none}
+.vl-nav-cta:hover,.vl-mobile-action:hover{background:var(--forest);color:white}
+.vl-header .plain-link .vl-icon,.vl-nav-cta .vl-icon,.vl-mobile-action .vl-icon {width:17px;height:17px}
+.vl-mobile-action {display:none}
+.vl-header .navbar-toggler {padding:10px;border:0;color:var(--leaf);box-shadow:none}
+.vl-header .navbar-toggler .vl-icon {width:25px;height:25px}
+.vl-header .navbar-toggler[aria-expanded=true] > :first-child,.vl-header .navbar-toggler[aria-expanded=false] > :last-child {display:none}
+.vl-public .site-footer {padding:54px 0 32px;color:#f7fff9}
+.vl-footer-grid {display:grid;grid-template-columns:1.55fr 1fr 1fr 1.1fr;gap:32px}
+.vl-public .site-footer h2 {font-size:16px;font-weight:600;margin:0 0 14px}
+.vl-public .site-footer a {gap:8px;padding-block:5px;width:fit-content}
+.vl-public .site-footer .vl-brand {color:#fff;font-size:23px;padding:0;gap:10px;text-decoration:none}
+.site-footer .vl-brand b {background:#fff;color:var(--forest)}
+.vl-footer-brand p {margin:20px 0 4px}
+.vl-public .site-footer .vl-icon {width:16px;height:16px;color:#ccdfce}
+.vl-footer-bottom {flex-wrap:wrap;gap:12px 26px;font-size:12px;color:#c8e1d6;margin-top:36px;padding-top:20px;border-top:1px solid #ffffff38}
+.vl-footer-bottom>a {margin-left:auto;font-size:13px}
+.vl-public .site-footer a:hover {color:#ffe198}
+.vl-public .site-footer .vl-footer-brand>a[href^="tel"] {font-size:16px;font-weight:550}
+.vl-public .site-footer .vl-footer-brand>a[href^="tel"] .vl-icon {color:var(--honey)}
+.vl-public .vl-account .vl-submit {background:var(--leaf)}
+.vl-public .vl-account .vl-submit:hover {background:var(--forest)}
+.vl-public .vl-section .vl-btn {border-radius:12px}
+.vl-public .vl-section .vl-search {padding:22px;background:var(--paper);border-radius:16px}
+.vl-public .vl-section .vl-search label {font-weight:500}
+.vl-public .vl-section .vl-search .form-control,.vl-public .vl-section .vl-search .form-select {min-height:48px;border-color:#cbdacf}
+.vl-public .contact-surface {background:var(--paper);padding-block:clamp(28px,4vw,72px)}
+.vl-public .contact-surface .vl-intro {align-self:start;padding-top:2rem}
+.contact-surface .vl-locations a {text-decoration:none}
+.contact-surface .vl-locations a:hover {text-decoration:underline}
+.contact-surface .vl-locations dt {display:flex;gap:.625rem;align-items:center}
+.contact-surface .vl-locations dt .vl-icon {color:var(--leaf)}
+.contact-surface .vl-locations dd {margin-left:30px}
+.vl-public .contact-surface .vl-panel h2 {letter-spacing:-.04em;font-size:1.875rem}
+.vl-public .contact-surface .vl-panel :is(input,textarea) {border-radius:10px}
+.vl-public .contact-surface textarea {min-height:126px}
+.vl-public .vl-section .vl-discussion form {padding:24px;background:var(--paper);border-radius:14px}
+.vl-public .vl-section .vl-discussion form textarea {background:white}
+.vl-public .recruitment .text-primary {color:var(--leaf)!important}
+.vl-public .recruitment .rc-card {border-radius:18px;box-shadow:0 12px 36px -20px #113e3526}
+.vl-public .recruitment .rc-intro h1 {letter-spacing:-.045em}
+.vl-public .recruitment .rc-steps li {border-color:var(--leaf)}
+.vl-public .recruitment :is(.form-control,.form-select) {min-height:46px;border-radius:10px;border-color:#cad9d0}
+.vl-public .recruitment .form-label {font-size:14px;font-weight:550}
+@media(min-width:1200px) and (max-width:1320px) {
+  .vl-header .container {width:97%}
+  .vl-header .vl-brand {font-size:20px;gap:7px}
+  .vl-header .vl-brand b {width:36px;height:36px}
+  .vl-header .vl-nav-cta {padding-inline:14px;font-size:13px}
+  .vl-header .site-nav .nav-link {padding-inline:7px}
+}
+@media(max-width:1199px) {
+  .vl-header .site-nav {min-height:72px}
+  .vl-header .site-nav>.container {padding-block:12px}
+  .vl-mobile-action {display:flex;margin-left:auto;margin-right:14px;padding:10px 16px}
+  .vl-header .navbar-nav .nav-link,.vl-header .plain-link {font-size:15px}
+  .vl-header .navbar-nav .nav-item {width:100%}
+  .vl-header .navbar-nav .nav-item+.nav-item {border-top:1px solid #edf2ed}
+  .vl-header .dropdown .nav-link:first-child {flex:1}
+  .vl-header .dropdown .dropdown-toggle {width:48px}
+  .vl-header .dropdown-menu {box-shadow:none;background:var(--paper);border:0}
+  .vl-header .site-nav .nav-link.active,.vl-header .site-nav .nav-link:hover {text-decoration:none}
+  .vl-header .site-nav .nav-link.active {color:var(--leaf);font-weight:650}
+  .vl-header .vl-nav-actions {border-top:1px solid var(--line);padding:16px 7px 8px}
+  .vl-header .vl-nav-cta {display:none}
+  .vl-footer-grid {grid-template-columns:1.2fr 1fr 1fr; gap:24px}
+  .vl-footer-brand {grid-column:1/-1}
+  .vl-public .site-footer .vl-footer-brand {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .vl-footer-brand p {margin:0}
+  .vl-motto {display:none}
+  .vl-public .top-strip .container {justify-content:center}
+}
+@media(max-width:760px) {
+  .vl-header .top-strip .vl-location {display:none}
+  .vl-footer-grid {grid-template-columns:1fr 1fr}
+  .vl-footer-address {grid-column:1/-1}
+  .vl-header .container,.site-footer .container {width:100%;padding-inline:20px}
+  .vl-footer-bottom>a {margin-left:0}
+  .vl-public .site-footer {padding-block:36px 80px}
+  .vl-public .site-footer .vl-footer-brand {align-items:start;flex-direction:column;gap:10px}
+  .vl-footer-bottom {gap:8px 20px;margin-top:22px}
+  .vl-header .navbar-toggler {padding:8px;margin-right:-6px}
+  .vl-public .contact-surface .vl-intro {padding-top:0}
+  .vl-public .vl-section .vl-search {padding:16px}
+}
+@media(max-width:550px) {
+  .vl-header .top-strip .vl-phone {display:none}
+  .vl-public .top-strip .container {min-height:35px}
+  .vl-utility {width:100%;justify-content:space-between}
+  .vl-header .top-strip a {font-size:11.5px}
+  .vl-public .vl-brand {font-size:18px;gap:7px}
+  .vl-public .vl-brand b {width:34px;height:34px;font-size:27px;border-radius:12px 12px 12px 4px}
+  .vl-public .vl-brand b span {width:6px;height:6px;top:5px;right:5px}
+  .vl-public .vl-brand>span small {font-size:7px;letter-spacing:1.25px}
+  .vl-header .site-nav {min-height:65px}
+  .vl-mobile-action {font-size:12px;gap:4px;padding:9px 11px;margin-right:6px}
+  .vl-mobile-action .vl-icon {width:15px;height:15px}
+  .vl-footer-grid {gap:22px 12px}
+  .vl-public .site-footer a:not(.vl-brand) {font-size:13px}
+}
+@media(max-width:370px) {
+  .vl-header .container {padding-inline:12px}
+  .vl-header .vl-brand {font-size:16px;gap:5px}
+  .vl-header .vl-brand>span small {font-size:6px;letter-spacing:1px}
+  .vl-header .vl-brand b {width:30px;height:30px}
+  .vl-mobile-action {padding:9px;margin-right:3px}
+  .vl-mobile-action .vl-icon {display:none}
+  .vl-utility {gap:5px}
+  .vl-header .top-strip a {font-size:11px}
+  .vl-header .navbar-toggler {padding:7px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .vl-public * {scroll-behavior:auto!important;transition-duration:0s!important}
+}

@@ -1,0 +1,158 @@
+@model VinhLanguages.Areas.Admin.Controllers.AdminOverview
+@using System.Globalization
+@{
+    ViewData["Title"] = "Tổng quan";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var classes = Model.Campuses.Sum(p => p.Count);
+    var points = Model.Activity;
+    int step = Math.Max(1, (int)Math.Ceiling(points.Select(p => p.Count).DefaultIfEmpty().Max() / 4d));
+    string Percent(double n) => n.ToString("0.###", CultureInfo.InvariantCulture) + "%";
+    var locations = Model.Campuses.Take(4).ToList();
+    if (Model.Campuses.Count > 4)
+        locations.Add(new("Cơ sở khác", Model.Campuses.Skip(4).Sum(p => p.Count)));
+    string[] colors = ["#3f6ad8", "#18a67e", "#f2ae3e", "#8862c4", "#80b8d8"];
+    var stops = new List<string>();
+    var running = 0;
+    for (var i = 0; i < locations.Count; i++)
+    {
+        var from = running;
+        running += locations[i].Count;
+        stops.Add($"{colors[i]} {Percent(100d * from / classes)} {Percent(100d * running / classes)}");
+    }
+    var ring = classes > 0 ? $"conic-gradient({string.Join(",", stops)})" : "#edf1f7";
+    (string Label, string Icon, string Hint, int Value, string? Link)[] stats = [
+        ("Học viên", "person", "Tài khoản học viên", Model.Students, null),
+        ("Khóa học", "book", "Chương trình đang mở", Model.Courses, "/Admin/Courses"),
+        ("Lớp học", "calendar", "Lớp đang mở", classes, "/Admin/Classes"),
+        ("Chờ xác nhận", "list", "Đăng ký cần xét duyệt", Model.Pending, "/Admin/Enrollments?status=Pending")
+    ];
+    (string Label, string Icon, int Count, string Link)[] tasks = [
+        ("Liên hệ chưa đọc", "mail", Model.Unread, "/Admin/Contacts?unread=true"),
+        ("Hồ sơ cần giao đề hoặc chấm bài", "case", Model.Applicants, "/Admin/Recruitment"),
+        ("Đơn payOS đang chờ hoặc cần đối soát", "wallet", Model.Unsettled, "/Admin/Payments")
+    ];
+}
+<div class="a-heading">
+    <span class="a-page-icon"><svg aria-hidden="true"><use href="#a-dashboard"/></svg></span>
+    <div><h1>Tổng quan trung tâm</h1><p>@Model.Today.ToString("dddd, 'ngày' dd 'tháng' MM 'năm' yyyy", vi)</p></div>
+    <a class="btn btn-primary" href="/Admin/Classes/Edit">+ Thêm lớp học</a>
+</div>
+<section class="a-stats" aria-label="Số liệu trung tâm">
+    @foreach (var stat in stats)
+    {
+        <div class="a-stat" data-tone="@stat.Icon">
+            <span class="a-stat-icon"><svg aria-hidden="true"><use href="#a-@stat.Icon"/></svg></span>
+            <div>
+                @if (stat.Link == null) { <span>@stat.Label</span> }
+                else
+                {
+                    <a href="@stat.Link" class="stretched-link">@stat.Label<svg aria-hidden="true"><use href="#a-external"/></svg></a>
+                }
+                <strong>@stat.Value.ToString("N0",vi)</strong>
+                <small>@stat.Hint</small>
+            </div>
+        </div>
+    }
+</section>
+<div class="a-grid">
+    <section class="a-panel a-chart" aria-labelledby="activity-title">
+        <div class="a-panel-title">
+            <div>
+                <h2 id="activity-title">@(Model.Year == null ? "Lịch khai giảng" : "Thống kê đăng ký")</h2>
+                <p>@(Model.Year == null ? "Số lớp mở theo ngày khai giảng sắp tới" : $"Số lượt đăng ký theo tháng trong năm {Model.Year}")</p>
+            </div>
+            <div class="dropdown">
+                <button type="button" class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    @(Model.Year == null ? "Sắp tới" : $"Năm {Model.Year}")
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item @(Model.Year == null ? "active" : "")" href="/Admin">Khai giảng sắp tới</a></li>
+                    @for (int year = Model.Today.Year; year >= Model.Today.Year - 2; year--)
+                    {
+                        <li><a class="dropdown-item @(Model.Year == year ? "active" : "")" href="/Admin?year=@year">Đăng ký năm @year</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+        @if (points.Any(p => p.Count > 0))
+        {
+            <div class="a-plot-wrap" role="region" aria-label="Biểu đồ @ViewData["Title"]" tabindex="0">
+                <div class="a-plot">
+                    @for(int tick = 0; tick <= 4; tick++)
+                    {
+                        <div class="a-guide" style="bottom:@Percent(25*tick)" aria-hidden="true"><span>@(tick * step)</span></div>
+                    }
+                    @foreach (var point in points)
+                    {
+                        <div class="a-column">
+                            <span>@point.Label</span>
+                            <div class="a-bar-fill" style="height:@Percent(25d * point.Count / step)"><b>@point.Count</b></div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="a-empty"><svg aria-hidden="true"><use href="#a-calendar"/></svg>
+                <span>@(Model.Year == null ? "Chưa có lớp sắp khai giảng." : $"Chưa có đăng ký trong năm {Model.Year}.")</span>
+                @if (Model.Year == null) { <a href="/Admin/Classes/Edit">Mở lớp mới</a> }
+            </div>
+        }
+    </section>
+    <section class="a-panel" aria-labelledby="campus-title">
+        <div class="a-panel-title">
+            <div><h2 id="campus-title">Lớp học theo cơ sở</h2><p>Phân bổ các lớp đang mở</p></div>
+            <svg aria-hidden="true"><use href="#a-building"/></svg>
+        </div>
+        <div class="a-ring" style="background:@ring" aria-hidden="true"><div><strong>@classes</strong>lớp học</div></div>
+        <ul class="a-legend">
+            @for (var i = 0; i < locations.Count; i++)
+            {
+                <li><i style="background:@colors[i]"></i>@locations[i].Label<strong>@locations[i].Count</strong></li>
+            }
+            @if (locations.Count == 0) { <li>Chưa có lớp đang mở.</li> }
+        </ul>
+    </section>
+    <section class="a-panel a-recent" aria-labelledby="recent-title">
+        <div class="a-panel-title">
+            <h2 id="recent-title">Đăng ký gần đây</h2>
+            <a href="/Admin/Enrollments">Xem tất cả <svg aria-hidden="true"><use href="#a-arrow"/></svg></a>
+        </div>
+        @if (!Model.Recent.Any())
+        {
+            <div class="a-empty">
+                <svg aria-hidden="true"><use href="#a-list"/></svg>
+                <span>Chưa có đăng ký mới.</span>
+                <a href="/dang-ky">Mở biểu mẫu đăng ký</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive" role="region" aria-label="Bảng đăng ký gần đây" tabindex="0">
+                <table class="table">
+                    <thead><tr><th scope="col">Học viên</th><th scope="col">Lớp</th><th scope="col">Ngày gửi</th><th scope="col">Trạng thái</th></tr></thead>
+                    <tbody>
+                    @foreach (var e in Model.Recent)
+                    {
+                        <tr><td><strong>@e.FullName</strong></td><td>@e.Class?.Name</td><td>@e.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</td>
+                            <td><span class="a-badge" data-status="@e.Status">@(e.Status=="Pending" ? "Chờ duyệt" : e.Status=="Confirmed" ? "Đã duyệt" : "Đã từ chối")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="a-panel" aria-labelledby="tasks-title">
+        <div class="a-panel-title"><h2 id="tasks-title">Công việc cần xử lý</h2></div>
+        @foreach (var task in tasks)
+        {
+            <a class="a-task" href="@task.Link">
+                <svg aria-hidden="true"><use href="#a-@task.Icon"/></svg>
+                <span>@task.Label</span><strong>@task.Count</strong>
+                <svg aria-hidden="true"><use href="#a-forward"/></svg>
+            </a>
+        }
+    </section>
+</div>

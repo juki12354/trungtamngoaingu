@@ -1,0 +1,41 @@
+@model TeacherAssessment
+@{
+    var items = Model.Items();
+    var choices = Model.Choices();
+    var seconds = Math.Max(0, (int)(Model.Expires!.Value - DateTime.UtcNow).TotalSeconds);
+}
+<form class="rc-card" method="post" action="/ung-tuyen/@Model.ApplicationId/nop-bai" data-draft="/ung-tuyen/@Model.ApplicationId/luu-nhap" data-seconds="@seconds">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="assessmentId" value="@Model.Id" />
+    <h2 class="h4">Kiểm tra giáo viên · @Model.Category?.Name @Model.Level</h2>
+    <div class="rc-clock">
+        <strong role="timer">Hạn nộp @Model.Expires.Value.AddHours(7).ToString("HH:mm")</strong>
+        <small role="status"></small>
+    </div>
+    <p>Trắc nghiệm chiếm 30 điểm. Hai bài tự luận chiếm 70 điểm. Viết tự luận bằng ngôn ngữ ứng tuyển.</p>
+    <fieldset data-exam>
+        <legend class="h5">Phần 1 · Kiến thức ngôn ngữ</legend>
+        @for (var i = 0; i < items.Length; i++)
+        {
+            var item = items[i];
+            <fieldset class="rc-question">
+                <legend class="small fw-semibold">Câu @(i + 1) · @item.Level · @item.Skill</legend>
+                <p class="rc-text">@item.Prompt</p>
+                @for (int n = 0; n < item.Options.Length; n++)
+                {
+                    <label class="rc-choice">
+                        <input type="radio" class="form-check-input" name="q@(i)" value="@n" checked="@(choices.ElementAtOrDefault(i) == n)" required />
+                        @item.Options[n]
+                    </label>
+                }
+            </fieldset>
+        }
+        <h3 class="h5 mt-4">Phần 2 · Thực hành giảng dạy</h3>
+        <label class="form-label mt-2" for="rc-lesson">1. @Model.LessonTask</label>
+        <textarea class="form-control" name="Lesson" id="rc-lesson" rows="7" required minlength="80" maxlength="6000">@Model.Lesson</textarea>
+        <label class="form-label mt-4" for="rc-correction">2. @Model.FeedbackTask</label>
+        <textarea class="form-control" name="Correction" id="rc-correction" rows="7" required minlength="80" maxlength="6000">@Model.Correction</textarea>
+        <p class="small mt-3">Mỗi bài cần 80–6.000 ký tự. Sau khi nộp, bạn không thể sửa câu trả lời.</p>
+        <button class="btn btn-primary" type="submit">Nộp bài kiểm tra giáo viên</button>
+    </fieldset>
+</form>

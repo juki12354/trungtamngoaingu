@@ -1,0 +1,32 @@
+@model int[]
+@using Microsoft.AspNetCore.WebUtilities
+@{
+    int pageNumber = Model[0], pages = Model[1];
+    var filters = Context.Request.Query.Where(pair => pair.Key is "language" or "level" or "category" or "q");
+    string address = QueryHelpers.AddQueryString(Context.Request.Path.ToString(), filters);
+    string LinkTo(int number) => QueryHelpers.AddQueryString(address, "page", number.ToString());
+}
+@if (pages > 1)
+{
+    <nav class="vl-pages" aria-label="Phân trang">
+        @if (pageNumber > 1)
+        {
+            <a href="@LinkTo(pageNumber - 1)" aria-label="Trang trước">←</a>
+        }
+        @for (int number = 1; number <= pages; number++)
+        {
+            @if (number == 1 || number == pages || Math.Abs(pageNumber - number) <= 2)
+            {
+                <a href="@LinkTo(number)" aria-current="@(number == pageNumber ? "page" : null)">@number</a>
+            }
+            else if (Math.Abs(pageNumber - number) == 3)
+            {
+                <span>…</span>
+            }
+        }
+        @if (pageNumber < pages)
+        {
+            <a href="@LinkTo(pageNumber + 1)" aria-label="Trang sau">→</a>
+        }
+    </nav>
+}

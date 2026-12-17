@@ -1,0 +1,144 @@
+@model RecruitmentReview
+@{
+    ViewData["Title"] = "Đánh giá ứng viên";
+    var candidate = Model.Candidate;
+    var latest = Model.Exams.FirstOrDefault();
+    var submitted = latest?.Status == "submitted";
+    var version = Convert.ToBase64String(candidate.Version);
+}
+<div class="recruitment">
+    <a asp-action="Index">← Danh sách ứng viên</a>
+    <h1 class="mt-3">Đánh giá ứng viên</h1>
+    @if (TempData["ReviewNotice"] is string notice) { <div class="alert alert-success" role="status">@notice</div> }
+    @if (TempData["ReviewError"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+    <div class="row g-4">
+        <div class="col-xl-5">
+            <section class="rc-card">
+                <partial name="~/Views/Recruitment/_Summary.cshtml" model="candidate" />
+            </section>
+            @foreach (var exam in Model.Exams)
+            {
+                <details class="rc-card mt-4" open="@(exam == latest)">
+                    <summary>
+                        <strong>Đề #@exam.Id · @exam.Category?.Name @exam.Level</strong> · @exam.Label
+                    </summary>
+                    <p class="small text-secondary mt-2">Giao lúc @exam.CreatedAt.AddHours(7).ToString("HH:mm dd/MM/yyyy") · QTV #@exam.CreatedBy</p>
+                    <p class="rc-text"><strong>Căn cứ giao đề</strong><br />@exam.Basis</p>
+                    @if (exam.Reason.Length > 0) { <p class="rc-text"><strong>Lý do giao lại</strong><br />@exam.Reason</p> }
+                    @if (exam.SubmittedAt is DateTime submittedAt)
+                    {
+                        var items = exam.Items();
+                        var answers = exam.Choices();
+                        <p class="small">Đã nộp lúc @submittedAt.AddHours(7).ToString("HH:mm dd/MM/yyyy")</p>
+                        <details>
+                            <summary>Trắc nghiệm @exam.Score/@exam.Total câu đúng · @exam.AutoPoints/30 điểm</summary>
+                            @for (int i = 0; i < items.Length; i++)
+                            {
+                                var item = items[i];
+                                <div class="mt-3">
+                                    <strong>Câu @(i + 1) · @item.Level · @item.Skill</strong>
+                                    <p class="rc-text mb-1">@item.Prompt</p>
+                                    <div>Ứng viên chọn <strong>@item.Options[answers[i]!.Value]</strong></div>
+                                    <div>Đáp án <strong>@item.Options[item.Answer]</strong></div>
+                                </div>
+                            }
+                        </details>
+                    }
+                    <hr />
+                    <p><strong>Bài 1</strong> · @exam.LessonTask</p>
+                    @if (exam.SubmittedAt != null) { <p class="rc-answer">@exam.Lesson</p> }
+                    <p><strong>Bài 2</strong> · @exam.FeedbackTask</p>
+                    @if (exam.SubmittedAt != null) { <p class="rc-answer">@exam.Correction</p> }
+                </details>
+            }
+        </div>
+        <div class="col-xl-7">
+            @if (!Model.CanReview)
+            {
+                <p class="alert alert-warning">Bạn không thể tự giao đề hoặc xét duyệt hồ sơ của mình.</p>
+            }
+            else if (!candidate.Closed)
+            {
+                <details class="rc-card mb-4" open="@(latest == null)">
+                    <summary class="h5">@(latest == null ? "Giao bài kiểm tra" : "Giao lại bài kiểm tra")</summary>
+                    <form method="post" asp-action="Assign" asp-route-id="@candidate.Id">
+                        <input type="hidden" name="Version" value="@version" />
+                        <p>Đối chiếu chứng chỉ để chọn cấp độ. Đề có tối đa ba bậc liên tiếp đến cấp đã chọn và hai câu tự luận. Thời gian làm bài là 60 phút.</p>
+                        <partial name="~/Views/Recruitment/_Levels.cshtml" model="@(new RecruitmentSelect(Model.Languages, candidate.CategoryId, candidate.Level))" />
+                        <label class="form-label mt-3" for="rc-basis">Căn cứ từ CV (ít nhất 15 ký tự)</label>
+                        <textarea id="rc-basis" name="Basis" class="form-control" rows="3" minlength="15" maxlength="2000" required placeholder="Chứng chỉ, điểm thi và kinh nghiệm phù hợp với cấp độ đã chọn"></textarea>
+                        @if (latest != null)
+                        {
+                            <label for="rc-reason" class="form-label mt-3">Lý do giao lại đề</label>
+                            <textarea id="rc-reason" name="Reason" class="form-control" rows="2" minlength="10" maxlength="1000" required></textarea>
+                            <small class="text-secondary">Đề cũ sẽ đóng. Đánh giá hiện tại sẽ được đặt lại.</small>
+                        }
+                        <details class="mt-3">
+                            <summary>Tùy chỉnh đề tự luận theo CV</summary>
+                            <p class="small mt-2">Bỏ trống để hệ thống tạo yêu cầu theo ngôn ngữ và cấp độ. Nếu tự soạn, mỗi câu cần ít nhất 30 ký tự.</p>
+                            <label for="rc-task1" class="form-label">Bài 1 · Thiết kế bài dạy</label>
+                            <textarea id="rc-task1" name="LessonTask" class="form-control" rows="3" minlength="30" maxlength="2000"></textarea>
+                            <label for="rc-task2" class="form-label mt-3">Bài 2 · Phản hồi học viên</label>
+                            <textarea id="rc-task2" name="FeedbackTask" class="form-control" rows="3" minlength="30" maxlength="2000"></textarea>
+                        </details>
+                        <label class="d-block my-3"><input type="checkbox" name="CvVerified" value="true" class="form-check-input" required /> Đã đối chiếu CV và chứng chỉ với cấp độ giao đề</label>
+                        <button type="submit" class="btn btn-primary">@(latest == null ? "Giao đề" : "Đóng đề cũ và giao lại")</button>
+                    </form>
+                </details>
+                <form class="rc-card" method="post" asp-action="Review" asp-route-id="@candidate.Id">
+                    <input type="hidden" name="Version" value="@version" />
+                    <h2 class="h5">Đánh giá hồ sơ</h2>
+                    @if (submitted)
+                    {
+                        <p>Điểm trắc nghiệm <strong>@latest!.AutoPoints/30</strong>. Chấm hai bài tự luận theo ba tiêu chí dưới đây.</p>
+                        <div class="row g-3" data-automatic="@latest.AutoPoints">
+                            <label class="col-md-4">Diễn đạt (0–20)
+                                <input class="form-control" type="number" value="@candidate.LanguageUse" name="LanguageUse" required min="0" max="20" />
+                            </label>
+                            <label class="col-md-4">Bài dạy (0–30)
+                                <input class="form-control" type="number" value="@candidate.LessonPlanning" name="LessonPlanning" required min="0" max="30" />
+                            </label>
+                            <label class="col-md-4">Phản hồi (0–20)
+                                <input class="form-control" type="number" value="@candidate.FeedbackSkill" name="FeedbackSkill" required min="0" max="20" />
+                            </label>
+                            <strong><output></output></strong>
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Chỉ duyệt khi ứng viên đã nộp bài kiểm tra mới nhất. Bạn có thể từ chối trước nếu CV không phù hợp.</p>
+                    }
+                    <label for="rc-feedback" class="form-label mt-3">Phản hồi cho ứng viên (ít nhất 10 ký tự)</label>
+                    <textarea id="rc-feedback" class="form-control" name="Feedback" rows="4" minlength="10" maxlength="3000" required>@candidate.Feedback</textarea>
+                    <label for="rc-note" class="form-label mt-3">Ghi chú nội bộ (tùy chọn)</label>
+                    <textarea id="rc-note" class="form-control" name="InternalNote" rows="3" maxlength="3000">@candidate.InternalNote</textarea>
+                    <label class="d-block my-3"><input type="checkbox" name="CvVerified" value="true" class="form-check-input" required /> Đã đối chiếu CV và bằng cấp</label>
+                    <p class="small">Ứng viên sẽ thấy phản hồi và điểm sau khi lưu. Quyết định duyệt hoặc không duyệt sẽ đóng hồ sơ.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (submitted)
+                        {
+                            <button class="btn btn-outline-primary" name="Decision" value="review">Lưu đánh giá</button>
+                            <button class="btn btn-primary" name="Decision" value="approved">Duyệt hồ sơ</button>
+                        }
+                        <button class="btn btn-outline-danger" name="Decision" value="rejected">Không duyệt</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <section class="rc-card">
+                    <h2 class="h5">Quyết định cuối cùng · @TeacherApplication.Labels[candidate.Status]</h2>
+                    <p class="small">QTV #@candidate.ReviewedBy · @candidate.ReviewedAt?.AddHours(7).ToString("HH:mm dd/MM/yyyy")</p>
+                    @if (candidate.LanguageUse != null)
+                    {
+                        <strong>Tổng điểm @(latest?.AutoPoints + candidate.LanguageUse + candidate.LessonPlanning + candidate.FeedbackSkill)/100</strong>
+                        <p>Trắc nghiệm @latest?.AutoPoints/30 · Diễn đạt @candidate.LanguageUse/20 · Bài dạy @candidate.LessonPlanning/30 · Phản hồi @candidate.FeedbackSkill/20</p>
+                    }
+                    <p class="rc-text"><strong>Phản hồi cho ứng viên</strong><br />@candidate.Feedback</p>
+                    <p class="rc-text"><strong>Ghi chú nội bộ</strong><br />@candidate.InternalNote</p>
+                </section>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts { <script src="~/js/recruitment.js" asp-append-version="true"></script> }

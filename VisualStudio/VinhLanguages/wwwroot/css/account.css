@@ -1,0 +1,129 @@
+.vl-account {
+    --vl-ink: #163c34;
+    --vl-main: #075b43;
+    --vl-line: #d7e4de;
+    color: var(--vl-ink);
+    overflow-wrap: anywhere;
+}
+.vl-account .vl-two {
+    display: grid;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5.5rem);
+    align-items: center;
+}
+.vl-account .vl-intro h1 {
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    color: var(--vl-ink);
+    margin: .6rem 0 1.2rem;
+    letter-spacing: -.045em;
+    line-height: 1.26;
+    font-weight: 600;
+}
+.vl-account .vl-intro em {
+    color: var(--vl-main);
+    font-style: normal;
+    text-decoration: underline;
+    text-decoration-thickness: .085em;
+    text-decoration-color: #efbb48;
+    text-underline-offset: .115em;
+}
+.vl-account .vl-kicker {
+    color: var(--vl-main);
+    font-weight: 600;
+    font-size: .8rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.vl-account .vl-intro img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 1.25rem;
+    margin-top: .75rem;
+}
+.vl-account .vl-locations dt {
+    border-top: 1px solid var(--vl-line);
+    margin-top: 1.15rem;
+    padding: 1rem 0 .35rem;
+    font-weight: 600;
+}
+.vl-account .vl-panel {
+    padding: clamp(1.15rem, 3vw, 2.5rem);
+    background: #fff;
+    border: 1px solid var(--vl-line);
+    border-radius: 1.35rem;
+    box-shadow: 0 12px 42px rgba(13, 67, 50, .06);
+}
+.vl-account .vl-panel h2 {
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    margin-bottom: .5rem;
+    font-weight: 600;
+}
+.vl-account .vl-panel label {
+    font-weight: 500;
+    display: block;
+    font-size: .9rem;
+    margin: 1rem 0 .4rem;
+}
+.vl-account .vl-panel :is(input, textarea, select) {
+    padding: .7rem .85rem;
+    border-radius: .7rem;
+    border-color: #c8d7d0;
+    color: var(--vl-ink);
+    font-size: 1rem;
+    max-width: 100%;
+}
+.vl-account .vl-panel select {
+    padding-right: 2rem;
+    text-overflow: ellipsis;
+}
+.vl-account .vl-panel :is(input, textarea, select):focus {
+    border-color: var(--vl-main);
+    box-shadow: 0 0 0 .2rem rgba(7, 91, 67, .12);
+}
+.vl-account .vl-panel input[readonly] { background: #f1f6f3; }
+.vl-account .vl-panel .input-validation-error { border-color: #bd3b2d; }
+.vl-account .vl-panel .field-validation-error,
+.vl-account .vl-panel .validation-summary-errors {
+    display: block;
+    color: #a52018;
+    margin-top: .4rem;
+    font-size: .88rem;
+}
+.vl-account .vl-panel .validation-summary-errors ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.vl-account .vl-submit {
+    color: #fff;
+    background: var(--vl-main);
+    width: 100%;
+    padding: .9rem;
+    border: 0;
+    border-radius: .7rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+}
+.vl-account .vl-submit:hover { background: #064634; }
+.vl-account .vl-submit:disabled { opacity: .65; }
+.vl-account .vl-switch { margin: 1.2rem 0 0; text-align: center; font-size: .925rem; }
+.vl-account a { color: var(--vl-main); font-weight: 500; text-underline-offset: .25em; }
+.vl-account small { color: #526a61; font-size: .85rem; }
+.vl-account .vl-summary {
+    background: #edf6f0;
+    padding: 1.35rem;
+    border-radius: 1rem;
+    margin: 1.5rem 0;
+    color: #15483a;
+}
+.vl-account .vl-summary p {
+    margin: .4rem 0;
+    font-size: .92rem;
+}
+.vl-account .vl-summary strong { font-size: 1.12rem; font-weight: 600; }
+@media (max-width: 800px) {
+    .vl-account .vl-two { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .vl-account .vl-intro img, .vl-account .vl-intro br { display: none; }
+    .vl-account .vl-intro h1 { margin-bottom: .75rem; }
+}

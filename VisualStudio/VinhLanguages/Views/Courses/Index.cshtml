@@ -1,0 +1,50 @@
+@model VinhLanguages.Controllers.CourseIndex
+@{
+    ViewData["Title"] = "Khóa học";
+    bool filtering = !string.IsNullOrWhiteSpace(Model.Query) || Model.Language != null || Model.Level != null;
+}
+<div class="vl-discover">
+    <section class="container vl-section">
+        <header class="vl-discover-head">
+            <div>
+                <span class="vl-tag">Chương trình học</span>
+                <h1>Tìm khóa học của bạn</h1>
+                <p>Chọn ngôn ngữ và trình độ để xem học phí, thời lượng và các lớp sắp mở.</p>
+            </div>
+            <a class="vl-more" href="/kiem-tra?language=@Model.Language">Kiểm tra trình độ <span aria-hidden="true">↗</span></a>
+        </header>
+        <form class="vl-filter" action="/khoa-hoc" method="get" role="search" aria-label="Tìm khóa học">
+            <label class="vl-filter-query">Từ khóa
+                <input class="form-control" type="search" name="q" value="@Model.Query" maxlength="150" placeholder="Tên hoặc nội dung khóa học" />
+            </label>
+            <label>Ngôn ngữ
+                <select class="form-select" name="language">
+                    <option value="">Tất cả ngôn ngữ</option>
+                    @foreach (var item in Model.Categories)
+                    {
+                        <option value="@item.Code" selected="@(item.Code == Model.Language)">@item.Name</option>
+                    }
+                </select>
+            </label>
+            <label>Cấp độ
+                <select class="form-select" name="level">
+                    <option value="">Tất cả cấp độ</option>
+                    @foreach (var item in Model.Levels)
+                    {
+                        <option value="@item" selected="@(item == Model.Level)">@item</option>
+                    }
+                </select>
+            </label>
+            <button class="vl-btn" type="submit">
+                <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" /></svg>
+                Tìm khóa học
+            </button>
+        </form>
+        <div class="vl-match">
+            <span role="status">Tìm thấy <strong>@Model.Total khóa học</strong></span>
+            @if (filtering) { <a href="/khoa-hoc">Xóa bộ lọc</a> }
+        </div>
+        <partial name="Components/Course/Default" model="Model.Courses" />
+        <partial name="Components/_Pager" model="@(new[] { Model.Page, Model.Pages })" />
+    </section>
+</div>

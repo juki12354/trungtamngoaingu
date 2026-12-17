@@ -1,0 +1,88 @@
+@model VinhLanguages.Areas.Admin.ViewModels.CourseInput
+@{ var images = (List<string>)ViewBag.Images; }
+<div class="editor-heading">
+    <div><h1>@ViewData["Title"]</h1><p>Thông tin giới thiệu, học phí và hình ảnh hiển thị trên website.</p></div>
+    <a asp-route="AdminCourseList" class="btn btn-outline-secondary">Danh sách khóa học</a>
+</div>
+<form method="post" asp-action="@(Model.Id == 0 ? "Create" : "Edit")" asp-route-id="@(Model.Id == 0 ? null : Model.Id.ToString())" id="course-form">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="editor-panel editor-form">
+                <h2>Thông tin khóa học</h2>
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="form-control" required maxlength="180" placeholder="Ví dụ: Tiếng Anh giao tiếp" />
+                <div class="row">
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId"></label>
+                        <select asp-for="CategoryId" asp-items="ViewBag.Categories" required class="form-select"><option value="">Chọn ngôn ngữ</option></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TeacherId"></label>
+                        <select asp-for="TeacherId" asp-items="ViewBag.Teachers" required class="form-select"><option value="">Chọn giáo viên</option></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Level"></label>
+                        <input asp-for="Level" class="form-control" required maxlength="100" placeholder="Ví dụ: A2 – B1" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Tuition"></label>
+                        <input asp-for="Tuition" class="form-control" required min="0" max="1000000000" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Duration"></label>
+                        <input asp-for="Duration" class="form-control" required min="1" max="520" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Lessons"></label>
+                        <input asp-for="Lessons" class="form-control" required min="1" max="2000" />
+                    </div>
+                </div>
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" rows="3" required maxlength="2000" class="form-control"></textarea>
+                <label asp-for="Details"></label>
+                <textarea asp-for="Details" rows="9" class="form-control"></textarea>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="editor-panel editor-form mb-3">
+                <h2>Hiển thị</h2>
+                <label class="d-flex gap-2"><input asp-for="IsActive" class="form-check-input" />Hiển thị trên website</label>
+                <label class="d-flex gap-2"><input asp-for="IsFeatured" class="form-check-input" />Khóa học nổi bật</label>
+            </div>
+            <div class="editor-panel editor-form">
+                <h2>Hình ảnh</h2>
+                <label asp-for="Image"></label>
+                <img id="cover-preview" src="@Model.Image" alt="Xem trước ảnh bìa" class="editor-cover" />
+                <select asp-for="Image" class="form-select" required>
+                    @foreach (var img in images)
+                    {
+                        <option value="@img">@System.IO.Path.GetFileName(img)</option>
+                    }
+                </select>
+                <label for="course-upload">Tải ảnh mới</label>
+                <input type="file" id="course-upload" class="form-control" accept="image/png,image/jpeg,image/webp" data-url="@Url.Action("Upload", "FileSystem")" />
+                <div class="form-text">Ảnh JPG, PNG hoặc WebP đến 5 MB. Ảnh tải lên được chọn làm ảnh bìa và lưu trong thư viện.</div>
+                <p role="status" id="upload-message" class="small mt-1"></p>
+                <details>
+                    <summary>Chọn ảnh bổ sung</summary>
+                    <p class="form-text">Chọn tối đa 12 ảnh ngoài ảnh bìa để hiển thị trên trang chi tiết.</p>
+                    <div class="editor-gallery" id="course-gallery">
+                        @foreach (var img in images)
+                        {
+                            <label>
+                                <input type="checkbox" name="Gallery" value="@img" checked="@Model.Gallery.Contains(img)" aria-label="@System.IO.Path.GetFileName(img)" />
+                                <img src="@img" loading="lazy" alt="" title="@System.IO.Path.GetFileName(img)" />
+                            </label>
+                        }
+                    </div>
+                </details>
+                <a class="small d-inline-block mt-3" asp-controller="FileManager" asp-action="Index" target="_blank" rel="noopener">Mở thư viện ảnh ↗</a>
+            </div>
+        </div>
+    </div>
+    <div class="editor-buttons">
+        <button type="submit" class="btn btn-success">Lưu khóa học</button>
+        <a asp-route="AdminCourseList" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>

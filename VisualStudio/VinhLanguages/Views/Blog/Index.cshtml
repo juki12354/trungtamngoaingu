@@ -1,0 +1,26 @@
+@model VinhLanguages.Controllers.BlogIndex
+@{
+    ViewData["Title"] = "Tin tức";
+}
+<section class="container vl-section">
+    <span class="vl-tag">Góc học tập</span>
+    <h1>Tin tức và kinh nghiệm học</h1>
+    <form class="vl-search" action="/tin-tuc" method="get">
+        <label>Chuyên mục
+            <select class="form-select" name="category">
+                <option value="">Tất cả chuyên mục</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category" selected="@(category == Model.Category)">@category</option>
+                }
+            </select>
+        </label>
+        <label class="vl-query">Từ khóa
+            <input class="form-control" type="search" name="q" value="@Model.Query" placeholder="Tìm theo tiêu đề hoặc tóm tắt" maxlength="150" />
+        </label>
+        <button class="vl-btn" type="submit">Tìm bài viết</button>
+        <a class="vl-more" href="/tin-tuc">Xóa bộ lọc</a>
+    </form>
+    <partial name="Components/Blog/Default" model="Model.Articles" />
+    <partial name="Components/_Pager" model="@(new[] { Model.Page, Model.Pages })" />
+</section>

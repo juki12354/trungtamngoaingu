@@ -1,0 +1,37 @@
+.editor-heading, .editor-buttons {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.editor-heading { justify-content: space-between; margin-bottom: 1.5rem; }
+.editor-heading h1 { font-size: clamp(1.35rem, 3vw, 1.95rem); font-weight: 700; margin: 0 0 .3rem; }
+.editor-heading p { margin: 0; color: #556961; font-size: .925rem; }
+.editor-buttons { margin-top: 1.5rem; }
+.editor-panel {
+    background: white;
+    border: 1px solid #dae6df;
+    border-radius: 1rem;
+    min-width: 0;
+    box-shadow: 0 6px 18px #153d2906;
+}
+.editor-panel table { font-size: .9rem; }
+.editor-panel th { background: #f6f9f7; font-size: .825rem; white-space: nowrap; color: #38584b; }
+.editor-panel th, .editor-panel td { padding: 1rem; }
+.editor-panel td:has(.editor-thumb) { min-width: 16rem; }
+.editor-panel tr:last-child td { border-bottom: 0; }
+.editor-form { padding: clamp(1rem, 2.6vw, 1.75rem); max-width: 56rem; }
+#course-form .editor-form { max-width: none; }
+.editor-form h2 { font-size: 1.15rem; font-weight: 600; margin: 0; }
+.editor-form label { margin: 1rem 0 .4rem; font-size: .9rem; font-weight: 500; }
+.editor-form .form-check-input:checked { background-color: #075b43; border-color: #075b43; }
+.editor-form .note-editor { max-width: 100%; }
+.editor-thumb { width: 4.4rem; height: 3.35rem; border-radius: .6rem; object-fit: cover; }
+.editor-cover { display: block; width: 100%; border-radius: .75rem; aspect-ratio: 16 / 9; margin-bottom: .75rem; object-fit: cover; }
+.editor-library { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); }
+.editor-library img { width: 100%; aspect-ratio: 16 / 10; border-radius: 1rem 1rem 0 0; object-fit: cover; }
+.editor-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; max-height: 320px; overflow: auto; padding: .25rem; }
+.editor-gallery label { position: relative; margin: 0; cursor: pointer; }
+.editor-gallery img { width: 100%; aspect-ratio: 1.27; object-fit: cover; border-radius: .5rem; }
+.editor-gallery input { position: absolute; top: .35rem; left: .35rem; width: 1.05rem; height: 1.05rem; accent-color: #075b43; }
+.editor-gallery input:checked + img { outline: 3px solid #075b43; }

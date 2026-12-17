@@ -1,0 +1,50 @@
+@{
+    string[] hiddenPaths = ["/admin", "/kiem-tra", "/ung-tuyen", "/thanh-toan", "/hoc-vien"];
+    if (hiddenPaths.Any(path => Context.Request.Path.StartsWithSegments(path))) return;
+}
+<div class="vinh-chat" id="vinh-chat">
+    <section id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+        <div class="vc-header">
+            <svg class="vc-avatar" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q19.5 4.5 24 5Q19.5 5.5 19 10Q18.5 5.5 14 5Q18.5 4.5 19 0" fill="currentColor" />
+            </svg>
+            <div><strong id="chat-title">Trợ lý Vinh</strong><small id="chat-provider">Tư vấn học ngoại ngữ</small></div>
+            <button class="vc-icon" type="button" id="chat-reset" aria-label="Bắt đầu cuộc trò chuyện mới" title="Trò chuyện mới">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>
+            </button>
+            <button class="vc-icon" type="button" id="chat-close" aria-label="Đóng trò chuyện">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+            </button>
+        </div>
+        <div id="chat-log" role="log" tabindex="0" aria-label="Nội dung trò chuyện" aria-live="polite">
+            <p class="vc-intro">Chào bạn! Mình có thể giúp bạn chọn khóa học, xem lịch lớp và hướng dẫn đăng ký tại Vinh Languages.</p>
+            <div id="chat-prompts">
+                <button type="button">Học phí IELTS Foundation là bao nhiêu?</button>
+                <button type="button">Có lớp tiếng Nhật buổi tối không?</button>
+                <button type="button">Làm sao để kiểm tra trình độ?</button>
+            </div>
+            <div id="chat-history"></div>
+            <p id="chat-thinking" role="status" hidden>Trợ lý đang soạn câu trả lời…</p>
+            <p id="chat-error" role="alert" hidden></p>
+        </div>
+        <div class="vc-links">
+            <a href="/khoa-hoc">Khóa học</a>
+            <a href="/lich-khai-giang">Lịch khai giảng</a>
+            <a href="/kiem-tra">Kiểm tra trình độ</a>
+        </div>
+        <form id="chat-form" action="/api/chat" method="post" asp-antiforgery="true">
+            <label for="chat-question" class="visually-hidden">Câu hỏi của bạn</label>
+            <div class="vc-row">
+                <textarea id="chat-question" rows="2" maxlength="2000" placeholder="Bạn muốn học tiếng gì?" required></textarea>
+                <button type="submit" class="vc-icon" aria-label="Gửi câu hỏi" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-7 18-3-8zM11 13 21 3"/></svg>
+                </button>
+            </div>
+            <small>Tin nhắn có thể được gửi đến Gemini. Đừng nhập thông tin riêng tư. Hãy xác nhận lại tư vấn AI với trung tâm.</small>
+        </form>
+    </section>
+    <button type="button" class="vc-icon" id="chat-launch" aria-label="Mở trợ lý tư vấn" aria-controls="chat-panel" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5 4.2 16a9 9 0 1 1 3.7 3.8L3 21zM8 10h8M8 14h5"/></svg>
+        <span>Hỏi trợ lý Vinh</span>
+    </button>
+</div>

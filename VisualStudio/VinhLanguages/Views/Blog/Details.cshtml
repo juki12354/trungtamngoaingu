@@ -1,0 +1,24 @@
+@model Blog
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="container vl-section">
+    <article class="vl-article">
+        <a class="vl-more" href="/tin-tuc">← Tất cả bài viết</a>
+        <span class="vl-tag">@Model.Category</span>
+        <h1>@Model.Title</h1>
+        <p>@Model.CreatedAt.AddHours(7).ToString("dd/MM/yyyy") · @Model.Author?.FullName · <a href="#phan-hoi" class="vl-more">Bình luận</a></p>
+        <img class="vl-img" src="@Model.Image" alt="@Model.Title" />
+        <p class="vl-lead">@Model.Summary</p>
+        @foreach (var line in Model.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            <p>@line</p>
+        }
+        @await Component.InvokeAsync("Review", new { blogId = Model.Id })
+    </article>
+    <div class="vl-section-head">
+        <h2>Đọc tiếp</h2>
+        <a class="vl-more" href="/tin-tuc">Góc học tập →</a>
+    </div>
+    @await Component.InvokeAsync("Blog", new { excludeId = Model.Id })
+</div>

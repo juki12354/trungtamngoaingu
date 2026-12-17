@@ -1,0 +1,18 @@
+@model VinhLanguages.Models.Menu
+@{ ViewData["Title"] = "Xóa menu"; }
+<div class="editor-heading"><h1>Xóa mục điều hướng</h1></div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="editor-panel editor-form">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <h2>@Model.Title</h2>
+    <p>@Model.Url</p>
+    @if (Model.Children.Count > 0)
+    {
+        <p class="alert alert-warning">Hãy chuyển hoặc xóa các mục con trước khi xóa mục này.</p>
+        <ul>@foreach (var item in Model.Children) { <li>@item.Title</li> }</ul>
+    }
+    else { <p>Bạn muốn gỡ mục này khỏi thanh điều hướng? Nội dung trang liên kết vẫn được giữ.</p> }
+    <div class="editor-buttons">
+        @if (Model.Children.Count == 0) { <button type="submit" class="btn btn-danger">Xác nhận xóa</button> }
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>
