@@ -37,7 +37,7 @@ try {
     }
   });
   console.log(
-    "Đã chuyển và đối chiếu 14 bảng. SQLite nguồn được giữ nguyên. Khởi động hosting với DATABASE_URL này.",
+    `Đã chuyển và đối chiếu ${tables.length} bảng. SQLite nguồn được giữ nguyên. Khởi động hosting với DATABASE_URL này.`,
   );
 } finally {
   source.exec("ROLLBACK");

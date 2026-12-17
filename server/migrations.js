@@ -87,6 +87,27 @@ export function migrate(db) {
       CREATE TABLE IF NOT EXISTS materials (id INTEGER PRIMARY KEY, classId INTEGER NOT NULL REFERENCES classes(id), title TEXT NOT NULL, lesson TEXT NOT NULL DEFAULT '', filename TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, content BLOB NOT NULL, createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
       CREATE TABLE IF NOT EXISTS audit_logs (id INTEGER PRIMARY KEY, actorId INTEGER REFERENCES users(id) ON DELETE SET NULL, action TEXT NOT NULL, resource TEXT NOT NULL, recordId INTEGER, createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
       CREATE INDEX IF NOT EXISTS enrollments_user_class ON enrollments(userId,classId);
+      CREATE TABLE IF NOT EXISTS tuition_bills (
+        enrollmentId INTEGER PRIMARY KEY REFERENCES enrollments(id) ON DELETE CASCADE,
+        amount INTEGER NOT NULL CHECK(amount BETWEEN 0 AND 100000000),
+        UNIQUE(enrollmentId,amount)
+      );
+      CREATE TABLE IF NOT EXISTS payments (
+        id INTEGER PRIMARY KEY, enrollmentId INTEGER NOT NULL,
+        amount INTEGER NOT NULL CHECK(amount>0), orderCode INTEGER UNIQUE NOT NULL,
+        provider TEXT NOT NULL CHECK(provider IN ('demo','manual','payos')),
+        isDemo INTEGER NOT NULL CHECK(isDemo IN (0,1)),
+        status TEXT NOT NULL CHECK(status IN ('pending','paid','cancelled','review')),
+        createdAt TEXT NOT NULL, paidAt TEXT, reportedAt TEXT, reference TEXT,
+        linkId TEXT UNIQUE, checkoutUrl TEXT, bank TEXT, reason TEXT,
+        resolvedBy INTEGER REFERENCES users(id), resolvedAt TEXT,
+        FOREIGN KEY(enrollmentId,amount) REFERENCES tuition_bills(enrollmentId,amount),
+        CHECK((status='paid' AND paidAt IS NOT NULL AND reference IS NOT NULL) OR (status!='paid' AND paidAt IS NULL)),
+        CHECK(provider='manual' OR (provider='demo' AND isDemo=1) OR (provider='payos' AND isDemo=0)),
+        UNIQUE(isDemo,reference)
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS one_current_payment ON payments(enrollmentId,isDemo) WHERE status!='cancelled';
+      CREATE INDEX IF NOT EXISTS enrollment_history ON payments(enrollmentId,id);
       CREATE TABLE IF NOT EXISTS teacher_applications (
         id INTEGER PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id),
         name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,

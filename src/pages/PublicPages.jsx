@@ -136,7 +136,7 @@ export function Courses() {
 }
 export function CourseDetail() {
   const { id } = useParams();
-  const { catalog } = useApp();
+  const { catalog, demo } = useApp();
   const c = catalog.courses.find((v) => v.id === Number(id));
   if (!c) return <PageHeading title="Không tìm thấy khóa học" />;
   const classes = catalog.classes.filter((v) => v.courseId === c.id);
@@ -216,8 +216,9 @@ export function CourseDetail() {
             Kiểm tra trình độ miễn phí
           </Link>
           <p className="muted small-text">
-            Học phí và chương trình là dữ liệu minh họa cho đồ án. Đăng ký chưa
-            phát sinh thanh toán.
+            {demo && "Học phí và chương trình là dữ liệu minh họa cho đồ án. "}
+            Bạn chưa cần thanh toán khi đăng ký. Khi trung tâm duyệt lớp, hãy
+            vào mục Học phí trong cổng học viên để xem cách thanh toán.
           </p>
         </aside>
       </section>

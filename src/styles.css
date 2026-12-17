@@ -3352,6 +3352,14 @@ td .text-link {
   .topbar .container > div > a:last-child {
     display: none;
   }
+  .topbar .container > span {
+    display: none;
+  }
+  .topbar .container > div {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .header-inner {
     height: 76px;
     gap: 10px;

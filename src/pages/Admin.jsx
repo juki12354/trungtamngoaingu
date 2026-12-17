@@ -15,6 +15,7 @@ import {
   GraduationCap,
   CalendarDays,
   ClipboardList,
+  Wallet,
   FileQuestion,
   Newspaper,
   Plus,
@@ -42,6 +43,7 @@ import { proficiencyFor, skillLabels } from "../../shared/proficiency.js";
 import RecruitmentPanel from "./RecruitmentPanel.jsx";
 import AdminShell from "../components/AdminShell.jsx";
 import Overview from "./AdminOverview.jsx";
+import AdminPayments from "./AdminPayments.jsx";
 import "../admin.css";
 const resources = [
   ["overview", "Tổng quan", LayoutDashboard],
@@ -51,6 +53,7 @@ const resources = [
   ["recruitment", "Tuyển dụng giáo viên", ClipboardList],
   ["classes", "Lớp & lịch học", CalendarDays],
   ["enrollments", "Đăng ký & điểm", ClipboardList],
+  ["payments", "Học phí", Wallet],
   ["questions", "Bài kiểm tra", FileQuestion],
   ["news", "Tin tức", Newspaper],
   ["contacts", "Tư vấn", Mail],
@@ -201,6 +204,8 @@ function AdminContent() {
       )}
       {resource === "overview" ? (
         <Overview onNavigate={navigate} key={version} />
+      ) : resource === "payments" ? (
+        <AdminPayments />
       ) : resource === "materials" ? (
         <MaterialsPanel />
       ) : resource === "recruitment" ? (

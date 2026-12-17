@@ -8,6 +8,7 @@ import {
   Menu,
   X,
   GraduationCap,
+  Wallet,
   ArrowUpRight,
 } from "lucide-react";
 import { AppContext, api, Loading, ErrorMessage } from "./lib";
@@ -28,6 +29,7 @@ import { Enrollment, Placement, Login, Student } from "./pages/AccountPages";
 import Admin from "./pages/Admin";
 import Recruitment from "./pages/Recruitment.jsx";
 import Chatbot from "./components/Chatbot.jsx";
+import PaymentTrial from "./pages/PaymentTrial.jsx";
 const links = [
   ["/", "Trang chủ"],
   ["/gioi-thieu", "Về trung tâm"],
@@ -77,6 +79,9 @@ function Layout({ user, logout, children }) {
         <div className="container">
           <span>Một ngôn ngữ mới. Ngàn cơ hội mới.</span>
           <div>
+            <Link to="/thu-thanh-toan">
+              <Wallet size={14} /> Thử thanh toán
+            </Link>
             <a href="tel:02383888899">
               <Phone size={12} />
               0238 3 888 899
@@ -190,6 +195,7 @@ function Layout({ user, logout, children }) {
             <Link to="/kiem-tra">Kiểm tra trình độ</Link>
             <Link to="/lich-khai-giang">Lịch khai giảng</Link>
             <Link to="/hoc-vien">Cổng học viên</Link>
+            <Link to="/thu-thanh-toan">Dùng thử thanh toán học phí</Link>
             <Link to="/lien-he">Liên hệ & tư vấn</Link>
           </div>
           <div>
@@ -287,6 +293,7 @@ export default function App() {
             <Route path="/kiem-tra" element={<Placement />} />
             <Route path="/dang-nhap" element={<Login />} />
             <Route path="/hoc-vien" element={<Student />} />
+            <Route path="/thu-thanh-toan" element={<PaymentTrial />} />
             <Route path="/admin" element={<Admin />} />
             <Route
               path="*"

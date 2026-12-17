@@ -17,6 +17,7 @@
     "migrate:postgres": "node --env-file-if-exists=.env scripts/migrate-postgres.mjs",
     "test:e2e:postgres": "node scripts/test-browser-postgres.mjs",
     "dev": "node scripts/dev.mjs",
+    "demo:payments": "npm run build && node scripts/demo-payments.mjs",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/index.js",
     "lint": "eslint .",
@@ -30,6 +31,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@payos/node": "^2.0.6",
     "exceljs": "^4.4.0",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.0",

@@ -87,7 +87,10 @@ export function Enrollment() {
               link={user ? "Xem đăng ký của tôi" : "Khám phá thêm khóa học"}
             >
               Mã đăng ký #{result.id}. Thông tin đã được lưu và đang chờ trung
-              tâm xác nhận. Bạn chưa cần thanh toán.
+              tâm xác nhận. Bạn chưa cần thanh toán.{" "}
+              {user
+                ? "Khi lớp được duyệt, bạn có thể xem học phí trong cổng học viên."
+                : "Trung tâm sẽ hướng dẫn bạn liên kết tài khoản học viên để xem học phí sau khi duyệt lớp."}
             </Success>
           ) : (
             <form onSubmit={submit}>
@@ -96,7 +99,7 @@ export function Enrollment() {
                 <p className="form-hint">
                   Đã có tài khoản?{" "}
                   <Link to="/dang-nhap?next=/dang-ky">Đăng nhập</Link> để theo
-                  dõi lớp học sau khi đăng ký.
+                  dõi lớp học và học phí sau khi đăng ký.
                 </p>
               )}
               <div className="form-grid">
@@ -257,8 +260,8 @@ export function Enrollment() {
             <li>
               <span>03</span>
               <div>
-                <strong>Sẵn sàng vào lớp</strong>
-                <p>Gặp thầy cô và những người bạn mới.</p>
+                <strong>Xem học phí và lịch học</strong>
+                <p>Đăng nhập cổng học viên sau khi lớp được duyệt.</p>
               </div>
             </li>
           </ol>

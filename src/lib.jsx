@@ -70,14 +70,14 @@ export const statusText = {
   confirmed: "Đã xác nhận",
   cancelled: "Đã hủy",
 };
-export function useLoad(path) {
+export function useLoad(path, request = api) {
   const [data, setData] = useState(null),
     [error, setError] = useState("");
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let active = true;
     setError("");
-    api(path)
+      request(path)
       .then((v) => {
         if (active) setData(v);
       })
@@ -87,7 +87,7 @@ export function useLoad(path) {
     return () => {
       active = false;
     };
-  }, [path, version]);
+    }, [path, version, request]);
   return { data, error, reload: () => setVersion((v) => v + 1) };
 }
 export function ErrorMessage({ children }) {

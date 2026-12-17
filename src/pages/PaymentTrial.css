@@ -1,0 +1,69 @@
+.payment-trial.section {
+  padding-block: clamp(24px, 4vw, 52px);
+}
+.payment-trial .trial-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.trial-heading h1 {
+  text-wrap: balance;
+  font-size: clamp(25px, 3.25vw, 42px);
+  line-height: 1.22;
+  margin: 7px 0 0;
+}
+.trial-heading .button {
+  flex-shrink: 0;
+}
+.payment-trial .portal-tabs {
+  margin-bottom: 16px;
+}
+.trial-guide {
+  margin: 0 0 18px;
+  max-width: 84ch;
+  line-height: 1.6;
+}
+.trial-footnote {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 24px 0 0;
+}
+.admin-shell.trial-admin {
+  min-height: 0;
+  padding: clamp(10px, 2vw, 24px);
+  border-radius: var(--radius);
+}
+@media (max-width: 760px) {
+  .trial-heading .button {
+    padding-inline: 12px;
+  }
+  .payment-trial .portal-tabs button {
+    padding: 11px 15px;
+  }
+  .payment-trial .trial-guide {
+    font-size: 14px;
+  }
+  .trial-admin .au-payments table {
+    min-width: 0;
+  }
+  .trial-admin .au-payments :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+  }
+  .trial-admin .au-payments thead {
+    display: none;
+  }
+  .trial-admin .au-payments tr {
+    border-bottom: 1px solid var(--au-border);
+    padding: 12px;
+  }
+  .trial-admin .au-payments td {
+    padding: 5px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

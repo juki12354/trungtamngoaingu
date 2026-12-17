@@ -24,6 +24,9 @@ import { mountManagement } from "./management.js";
 import { mountRecruitment } from "./recruitment.js";
 import { recordContentUpdate } from "./content-relations.js";
 import { mountChat } from "./chat.js";
+import { mountPayments } from "./payments.js";
+import { snapshotTuition, protectTuition } from "./tuition.js";
+import { paymentConfig } from "./payment-config.js";
 import { ensureUpcomingClasses } from "./class-availability.js";
 const fail = (status, message) =>
   Object.assign(new Error(message), {
@@ -53,6 +56,7 @@ export async function createApp({
   demo = process.env.NODE_ENV !== "production",
   trustProxy = process.env.RENDER === "true" ? 1 : false,
   chat,
+  payments = paymentConfig(process.env, { demo, databaseUrl }),
 } = {}) {
   const db = await connectDatabase({
     databaseUrl,
@@ -344,6 +348,7 @@ export async function createApp({
         ...data,
         userId: req.user?.id ?? null,
       });
+      await snapshotTuition(db, id);
       return {
         status: 201,
         body: {
@@ -441,6 +446,7 @@ export async function createApp({
     }),
   );
   app.use("/api/admin", requireUser, requireAdmin);
+  mountPayments(app, { db, requireUser, submitLimit, config: payments });
   mountManagement(app, {
     db,
     requireUser,
@@ -532,6 +538,25 @@ export async function createApp({
       if (data.capacity < count)
         throw fail(409, "Sĩ số mới nhỏ hơn số học viên đã xác nhận.");
       const previous = id ? await one("classes", id) : null;
+      if (
+        previous &&
+        previous.courseId !== data.courseId &&
+        (await db
+          .prepare(
+            "SELECT 1 FROM enrollments e JOIN tuition_bills b ON b.enrollmentId=e.id WHERE e.classId=? AND e.status!='cancelled' LIMIT 1",
+          )
+          .get(id))
+      )
+        throw fail(
+          409,
+          "Lớp đã có đăng ký chốt học phí. Vui lòng tạo lớp mới cho khóa học khác.",
+        );
+      if (
+        previous &&
+        previous.status !== "cancelled" &&
+        data.status === "cancelled"
+      )
+        await protectTuition(db, "classId", id);
       const scheduleChanged =
         !previous ||
         [
@@ -554,6 +579,8 @@ export async function createApp({
     }
     if (resource === "enrollments") {
       const existing = await one("enrollments", id);
+      if (existing.status === "confirmed" && data.status !== "confirmed")
+        await protectTuition(db, "id", id);
       await assertUniqueEnrollment(
         db,
         {
@@ -587,6 +614,8 @@ export async function createApp({
         ).n;
         if (count >= cls.capacity)
           throw fail(409, "Lớp đã đủ sĩ số. Không thể xác nhận thêm học viên.");
+        if (existing.status === "pending")
+          await snapshotTuition(db, existing.id);
       }
     }
   }

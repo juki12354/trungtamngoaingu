@@ -334,8 +334,11 @@ function ChatWidget() {
 }
 
 export default function Chatbot() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   if (
+    /^\/thu-thanh-toan\/?$/i.test(pathname) ||
+    (/^\/hoc-vien\/?$/i.test(pathname) &&
+      new URLSearchParams(search).get("tab") === "payments") ||
     ["/admin", "/kiem-tra", "/ung-tuyen"].some(
       (path) => pathname === path || pathname.startsWith(`${path}/`),
     )

@@ -169,6 +169,11 @@ test(
         )
         .run(bytes.length, bytes);
       source.prepare("UPDATE courses SET tuition=1234567 WHERE id=1").run();
+      source.exec(`
+        INSERT INTO tuition_bills(enrollmentId,amount) VALUES(1,3500000);
+        INSERT INTO payments(enrollmentId,amount,orderCode,provider,isDemo,status,createdAt,paidAt,reference)
+          VALUES(1,3500000,1234567890123,'demo',1,'paid','2026-12-01T00:00:00Z','2026-12-01T00:01:00Z','DEMO-1234567890123');
+      `);
       await db.transaction(async () => {
         await db.exec(
           await readFile(
@@ -202,6 +207,18 @@ test(
         (await db.prepare("SELECT tuition FROM courses WHERE id=1").get())
           .tuition,
         1234567,
+      );
+      assert.deepEqual(
+        await db
+          .prepare(
+            "SELECT orderCode,amount,reference FROM payments WHERE enrollmentId=1",
+          )
+          .get(),
+        {
+          orderCode: 1234567890123,
+          amount: 3500000,
+          reference: "DEMO-1234567890123",
+        },
       );
       const inserted = await db
         .prepare("INSERT INTO users(name,email,passwordHash) VALUES (?,?,?)")

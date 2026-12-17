@@ -8,6 +8,14 @@ Chạy `npm.cmd run backup` rồi `npm.cmd run seed:languages` để nâng cấp
 
 Từ 10/12/2026, khóa đã có lịch tự bổ sung ba ca cho đợt tiếp theo khi hết lớp còn nhận đăng ký; tổng số lớp tăng theo các đợt khai giảng. Lịch và đăng ký cũ được giữ nguyên. Trang đăng ký hiển thị ngày khai giảng, chỗ còn trống và yêu cầu chọn lại nếu mở liên kết lớp đã đóng. Xem [cách duy trì lớp đang tuyển sinh](docs/CLASS-SCHEDULES.md).
 
+## Thanh toán học phí
+
+**[Bấm thử thanh toán trên website](https://vinh-english-center.onrender.com/thu-thanh-toan)**. Không cần đăng nhập. Chọn vai Học viên để thử đóng tiền, chuyển sang Admin để đối chiếu chuyển khoản rồi trở lại Học viên để xem biên nhận. Mẫu này không thu tiền thật và không cấp quyền truy cập Admin của trung tâm.
+
+Sau khi trung tâm duyệt đăng ký, học viên vào **Học viên → Học phí** để xem khoản thu, thanh toán qua QR payOS hoặc chuyển khoản cho trung tâm, xem lịch sử và in biên nhận. Admin vào **Học phí** để đối chiếu chuyển khoản và theo dõi số tiền đã thu.
+
+Chạy `npm.cmd run demo:payments` để dùng hai lớp mẫu trên [bản thử riêng](http://127.0.0.1:3015/hoc-vien?tab=payments). Dữ liệu chỉ nằm trong bộ nhớ. Bản triển khai mặc định tắt thu tiền thật cho đến khi có cấu hình. Xem [hướng dẫn thử và kết nối thanh toán](docs/PAYMENTS.md).
+
 ## Quan hệ dữ liệu
 
 Bản cập nhật 05/11/2026: nối đầy đủ 17 bảng qua 19 khóa ngoại; `news` có tác giả, `metadata` có người cập nhật và câu hỏi được nối với lượt kiểm tra. Xem [các quan hệ mới và cách cập nhật sơ đồ SSMS](docs/CONNECTED-TABLES.md). Database SQL Server đã có chạy script `11`; SQLite/PostgreSQL tự nâng cấp khi khởi động.

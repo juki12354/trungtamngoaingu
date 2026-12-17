@@ -2,7 +2,8 @@ import { useState } from "react";
 import { PasswordForm, WeeklySchedule } from "./ManagementPanels";
 import { QuizReview, CompetencySummary } from "./Placement";
 import { downloadFile } from "../download";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { StudentPayments } from "./StudentPayments";
 import {
   ArrowRight,
   Check,
@@ -11,6 +12,7 @@ import {
   UserRound,
   ClipboardCheck,
   Download,
+  Wallet,
 } from "lucide-react";
 import {
   useApp,
@@ -24,16 +26,45 @@ import {
   date,
   statusText,
 } from "../lib";
+const tabs = [
+  ["courses", BookOpen, "Khóa học & lịch học"],
+  ["payments", Wallet, "Học phí"],
+  ["grades", ClipboardCheck, "Kết quả học tập"],
+  ["materials", Download, "Tài liệu"],
+  ["profile", UserRound, "Hồ sơ cá nhân"],
+  ["password", UserRound, "Đổi mật khẩu"],
+];
+
 export function Student() {
   const { user } = useApp();
-  if (!user) return <Navigate replace to="/dang-nhap?next=/hoc-vien" />;
-  return <StudentContent />;
+  const [params, setParams] = useSearchParams();
+  const tab = tabs.find(([key]) => key === params.get("tab"))?.[0] || "courses";
+  // Only a class selection survives a redirect. Payment status comes from the API.
+  const id = Number.parseInt(params.get("enrollment"), 10);
+  const enrollmentId = Number.isSafeInteger(id) && id > 0 ? id : null;
+  if (!user) {
+    const next =
+      tab === "payments"
+        ? "/hoc-vien?tab=payments" +
+          (enrollmentId ? "&enrollment=" + enrollmentId : "")
+        : "/hoc-vien";
+    return (
+      <Navigate replace to={"/dang-nhap?next=" + encodeURIComponent(next)} />
+    );
+  }
+  function openTab(key, enrollment) {
+    setParams(
+      key === "courses" ? {} : { tab: key, ...(enrollment && { enrollment }) },
+    );
+  }
+  return (
+    <StudentContent tab={tab} openTab={openTab} enrollmentId={enrollmentId} />
+  );
 }
-function StudentContent() {
+function StudentContent({ tab, openTab, enrollmentId }) {
   const { user, setUser, catalog } = useApp();
   const { data, error, reload } = useLoad("/student");
-  const [tab, setTab] = useState("courses"),
-    [notice, setNotice] = useState(""),
+  const [notice, setNotice] = useState(""),
     [formError, setFormError] = useState(""),
     [busy, setBusy] = useState(false);
   if (error)
@@ -86,23 +117,25 @@ function StudentContent() {
       </PageHeading>
       <section className="section container">
         <div className="portal-tabs">
-          {[
-            ["courses", BookOpen, "Khóa học & lịch học"],
-            ["grades", ClipboardCheck, "Kết quả học tập"],
-            ["materials", Download, "Tài liệu"],
-            ["profile", UserRound, "Hồ sơ cá nhân"],
-            ["password", UserRound, "Đổi mật khẩu"],
-          ].map(([key, Icon, title]) => (
+          {tabs.map(([key, Icon, title]) => (
             <button
               key={key}
               className={tab === key ? "active" : ""}
-              onClick={() => setTab(key)}
+              aria-pressed={tab === key}
+              onClick={() => openTab(key)}
             >
               <Icon size={18} />
               {title}
             </button>
           ))}
         </div>
+        {tab === "payments" && (
+          <StudentPayments
+            key={enrollmentId}
+            enrollmentId={enrollmentId}
+            onSelect={(id) => openTab("payments", id)}
+          />
+        )}
         {tab === "courses" && (
           <>
             <WeeklySchedule enrollments={data.enrollments} catalog={catalog} />
@@ -132,6 +165,14 @@ function StudentContent() {
                         <p className="muted">
                           Trung tâm đang tiếp nhận đăng ký của bạn.
                         </p>
+                      )}
+                      {e.status === "confirmed" && (
+                        <button
+                          className="button small outline"
+                          onClick={() => openTab("payments", e.id)}
+                        >
+                          <Wallet size={17} /> Xem học phí
+                        </button>
                       )}
                     </div>
                   </article>

@@ -29,6 +29,8 @@ export const tables = [
   "teachers",
   "classes",
   "enrollments",
+  "tuition_bills",
+  "payments",
   "questions",
   "placement_results",
   "news",
@@ -43,7 +45,10 @@ export const tables = [
   "placement_attempt_questions",
 ];
 const identityTables = tables.filter(
-  (table) => !["metadata", "sessions", "placement_attempts"].includes(table),
+  (table) =>
+    !["metadata", "sessions", "placement_attempts", "tuition_bills"].includes(
+      table,
+    ),
 );
 
 // One connection per transaction. The advisory lock serializes small-demo writes
